@@ -497,7 +497,13 @@ const RANKGOLD={N:130,R:180,SR:230,SSR:320,UR:500},PSELL={N:50,R:80,SR:110,SSR:1
 const bondB=v=>v>=100?.06:.01+Math.floor(v/30)*.01;
 /* 성장 둔화: 높을수록 덜 오름. 92·96 이상은 전문 매니저 등급(rel)이 클수록 덜 막힘 */
 let CAP92=.03,CAP92R=.2,CAP96=.015,CAP96R=.1;
-const capF=(v,rel=0)=>{if(v>=96)return CAP96+rel*CAP96R;if(v>=92)return CAP92+rel*CAP92R;const f=v<60?1:v<75?.7:v<85?.42:.22;return f+(1-f)*rel};
+/* 덱 최고 등급별 80 이상 성장 배수: N 덱은 80 초반에서 크게 막힘 */
+let DECKTOP={N:[.2,.05],R:[.6,.4],SR:[.85,.75],SSR:[1,1],UR:[1,1]};
+const GRI=['N','R','SR','SSR','UR'];
+const deckTop=()=>G&&G.deck&&G.deck.length?G.deck.reduce((a,k)=>Math.max(a,GRI.indexOf(G.gr[k]||'N')),0):0;
+const deckF=v=>v>=85?DECKTOP[GRI[deckTop()]][1]:v>=80?DECKTOP[GRI[deckTop()]][0]:1;
+const capF=(v,rel=0)=>deckF(v)*capF0(v,rel);
+const capF0=(v,rel=0)=>{if(v>=96)return CAP96+rel*CAP96R;if(v>=92)return CAP92+rel*CAP92R;const f=v<60?1:v<70?.75:v<80?.5:v<88?.25:.1;return f+(1-f)*rel*.4};
 /* 소수점 성장은 확률로: 0.3이면 30% 확률로 +1 */
 const sround=v=>{const f=Math.floor(v);return f+(rand()<v-f?1:0)};
 const SKIN=['#f5d2b0','#e7b48a','#c98d5f','#9a6440','#6b4128'];
@@ -638,7 +644,7 @@ function pickLegend(){if(DEVLEG){const l=LEG.find(x=>x.id===DEVLEG);DEVLEG=null;
  const w=left.map(l=>mine.includes(l.id)?26.7:11.7);let r=rand()*w.reduce((a,b)=>a+b,0);for(let i=0;i<left.length;i++){r-=w[i];if(r<=0)return left[i]}return left[0]}
 /* ---------- 신체 & 특성 ---------- */
 const idealW=h=>(h-100)*.95+1;
-function rollBody(pos){const sh={C:1.8,PF:1,SF:0,SG:-1,PG:-1.8}[pos]||0,h=Math.round(clamp(gauss(185+sh,5),170,200)),w=Math.round(clamp(idealW(h)+gauss(0,6),50,170)),r=rand();
+function rollBody(pos){const h=Math.round(clamp(gauss(POS[pos].ih,5.5),170,200)),w=Math.round(clamp(idealW(h)+gauss(0,6),50,170)),r=rand();
  const plate=r<.3?['열림',4]:r<.75?['조금 열림',2]:['닫힘',0];
  const tal={};ST.forEach(k=>tal[k]=Math.round(gauss(0,2.5)));return {h,w,h0:h,plate:plate[0],grow:plate[1],tal}}
 const BT={
@@ -677,7 +683,7 @@ const PB={PG:{PAS:6,DRB:5,IQ:2},SG:{TPT:6,MID:3,DRB:2},SF:{MID:2,DEF:2,ATH:2,TPT
 function initStats(b,pos){const {hf,wf}=mods(b,pos),s={TPT:30-Math.max(0,hf)*3-Math.max(0,wf)*2,MID:32,INS:30+hf*4+wf*4,DRB:31-hf*4-Math.max(0,wf)*3,PAS:30-hf*1.5,REB:28+hf*6+wf*2,DEF:30+hf*1.5,ATH:33+wf*2-Math.max(0,hf)*1.5,IQ:30};
  ST.forEach(k=>s[k]=Math.round(clamp(s[k]+b.tal[k]+(PB[pos][k]||0),8,60)));return s}
 /* 능력치 특성: 포지션 핵심 능력치(가중치 상위 3개)는 TH_P, 나머지는 TH_O 이상에서 발현 */
-let TH_P=88,TH_O=85,TH_ALL=62;
+let TH_P=88,TH_O=82,TH_ALL=62;
 const STT={TPT:['스나이퍼','스트레치 빅'],MID:['미드레인지 마에스트로'],INS:['페인트 지배자'],DRB:['볼 핸들러','핸들러 빅'],PAS:['야전사령관','포인트 포워드'],REB:['보드 지배자','리바운드 가드'],DEF:['수비 앵커'],ATH:['괴물 피지컬'],IQ:['코트의 두뇌']};
 const TD={'스나이퍼':'3점슛 성공률 +4%','스트레치 빅':'빅맨인데 외곽에서 3점을 자주 던진다. 3점 +4%','미드레인지 마에스트로':'미들슛 +4%','페인트 지배자':'골밑슛 +4%','볼 핸들러':'돌파 +4%','핸들러 빅':'빅맨인데 볼을 다룬다. 돌파 +4%',
  '야전사령관':'어시스트 성공 +5%','포인트 포워드':'센터·파워포워드가 경기를 조율한다. 어시스트 +5%','보드 지배자':'리바운드 ×1.3','리바운드 가드':'가드인데 리바운드를 걷어낸다. 리바운드 ×1.3','수비 앵커':'상대 득점 확률 -3%',
@@ -1243,8 +1249,8 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
   const bs=[...document.querySelectorAll('#cmds button:not([disabled])')];if(bs[i]){e.preventDefault();bs[i].click()}}});
 $('#tGear').onclick=()=>{const o=$('#tools').classList.toggle('open');$('#tGear').setAttribute('aria-expanded',o)};
 /* ---------- 상태 변화 ---------- */
-let POSADJ={PG:-3,SG:2,SF:4,PF:-1,C:-3};
-let SCOFF=3,GOLDB=60,MIRF=78;
+let POSADJ={PG:-3,SG:2,SF:4,PF:1,C:-3};
+let SCOFF=7,GOLDB=60,MIRF=78;
 const FAILPT=[[80,0],[70,8],[60,20],[50,30],[40,41],[30,53],[20,66],[10,78],[0,90]];
 function failBase(sta){if(sta>=80)return 0;for(let i=1;i<FAILPT.length;i++){const [s1,f1]=FAILPT[i-1],[s0,f0]=FAILPT[i];if(sta>=s0)return f0+(f1-f0)*(sta-s0)/(s1-s0)}return 90}
 const failOf=tri=>{let f=failBase(G.sta);if(f>0||G.fadj>0)f+=(G.fadj||0)+(G.stairs?10:0);f=clamp(Math.round(f),0,95);return tri?Math.round(f/2):f};
@@ -1409,7 +1415,7 @@ function setGoal(){const ks=Object.keys(TR),pri=primary(G.pos),rel=ks.map(k=>pri
 async function announceGoal(){const g=G.goal,l=leadK();hud();await say(l?vo(l,'goal',{s:SN[g.stat],n:g.n}):`이번 주는 ${SN[g.stat]}. ${g.n}만큼 올려 보자.`,nameOf(l),[`목표: ${SN[g.stat]} +${g.n}`])}
 async function checkGoal(){const g=G.goal;if(!g)return;const d=G.s[g.stat]-g.start;G.goal=null;hud();
  if(d>=g.n){G.goals=(G.goals||0)+1;const opts=[`${SN[g.stat]} 보너스`,...G.deck.map(k=>`${MG[k].n}랑 저녁 먹기`)];
-  const c=await choose(pick(LN.goalOK),opts,'');if(c===0)addStat(g.stat,4,0,1);else addBond(G.deck[c-1],10);hud();await say('좋아. 다음 주도 이렇게.','')}
+  const c=await choose(pick(LN.goalOK),opts,'');if(c===0)addStat(g.stat,4);else addBond(G.deck[c-1],10);hud();await say('좋아. 다음 주도 이렇게.','')}
  else await say(pick(LN.goalNo),'',[`${SN[g.stat]} ${d>=0?'+':''}${d} / 목표 +${g.n}`])}
 /* ---------- 이벤트 70개 ---------- */
 /* o: [선택지, 도감에 남는 결과, 태그(p 도발 / c 배려)] */
@@ -1574,7 +1580,7 @@ E('tape','낡은 비디오테이프','sp','창고에서 낡은 비디오테이�
 E('spurt','늦은 성장 폭발','sp','늦게 키가 크게 자랐다.',[],async e=>{sc('dorm');await say('몇 주째 정강이가 욱신거렸다. 팀 닥터가 줄자를 꺼냈다.','');const d=rnd([4,5,6,7]);G.b.h+=d;addW(Math.round(d*.8),1);growBody();chip(`키 +${d}cm`);addSta(-10);addStat('REB',3);addStat('DRB',-2);
  await fin('줄자를 두 번 쟀다. 닥터가 안경을 고쳐 썼다.','팀 닥터')});
 E('lesson','현역 프로 원포인트 레슨','sp','현역 프로가 캠프에 깜짝 방문했다.',[],async e=>{sc('gym','shoot');const top=[...ST].sort((a,b)=>G.s[b]-G.s[a]).slice(0,3);
- const c=await choose('뭐 배우고 싶어? 하나만.',top.map(k=>`${SN[k]} 봐 주세요`),'현역 프로');dexEv(e.id,c);addStat(top[c],6,0,1);await fin('"너 이거 원래 하던 거지? 조금만 바꿔." 진짜 조금이었다.','')});
+ const c=await choose('뭐 배우고 싶어? 하나만.',top.map(k=>`${SN[k]} 봐 주세요`),'현역 프로');dexEv(e.id,c);addStat(top[c],6);await fin('"너 이거 원래 하던 거지? 조금만 바꿔." 진짜 조금이었다.','')});
 E('spine','척추 교정','sp','허리 통증으로 척추 교정을 받았다.',[],async e=>{sc('dorm');const d=rnd([2,3,4]);G.b.h-=d;growBody();chip(`키 -${d}cm`,1);
  await fin('의사가 엑스레이를 한참 봤다. 나도 봤다. 뭔지는 모르겠다. 나올 땐 문틀이 높아져 있었다.')});
 E('hell','지옥 훈련 캠프','sp','지옥 훈련 캠프 초대장이 왔다.',[['간다','다음 1주 훈련 효과 ×1.5, 체력 소모 ×1.5'],['안 간다','변화 없음']],async e=>{sc('weight');
@@ -1821,7 +1827,7 @@ async function tourney(i){
  if(t.opt){const c=await choose(`${t.n} 초청장이 왔다. 나갈지는 알아서 하래.`,['나간다','안 나가고 다 같이 고기 먹는다'],'');
   if(c===1){G.skipped=(G.skipped||0)+1;await runEv('team');if(G.skipped>=2)await gainT('실전 공포증','선택 대회 2번 모두 불참');G.inTour=0;hud();return}}
  else await say(t.fin?pick(['쇼케이스 당일. 관중석 맨 앞줄에 정장 입은 사람들이 서른 명.','라커룸이 조용하다. 다들 신발 끈만 다시 묶는다.']):pick(['챔피언십. 체육관 밖까지 줄이 섰다.','챔피언십 날. 몸 풀다가 공을 두 번 놓쳤다.']),'');
- const g=await playGame(t);addStat('IQ',2,1,1);chip('BQ +2 (대회 경험)');
+ const g=await playGame(t);{const d=addStat('IQ',2,1);if(d)chip(`BQ +${d} (대회 경험)`)}
  if(t.opt){if(g.win){addAll(3);addHype(10);await fin(pick(['트로피는 생각보다 가볍다.','시상식에서 이름을 틀리게 불렀다. 그래도 받았다.']))}
   else{addSta(-40);addCond(-1);await fin(pick(['돌아오는 버스에서 아무도 말을 안 했다.','라커룸 바닥에 한참 앉아 있었다.']))}}
  else if(t.big){if(g.win){addAll(4);addHype(15);await fin('우승. 누가 내 머리에 음료수를 부었다. 끈적하다.')}
