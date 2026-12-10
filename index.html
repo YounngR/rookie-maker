@@ -1296,8 +1296,7 @@ function hud(){
  const p=G.sta;$('#staB').style.width=p+'%';$('#staB').style.setProperty('--c',p>50?'#2E9E50':p>25?'#F07B23':'#D9352B');$('#staN').textContent=Math.round(p);
  const c=COND[G.cond];$('#cond').textContent=c[0];$('#cond').style.color=c[1];$('#hype').textContent=G.hype;
  const P=G.P,b=G.b;
- const sc=evalScore(),cur=DRAFT.find(x=>sc>=x[0]),nx=DRAFT[DRAFT.indexOf(cur)-1],gc=GR[cur[1]];
- $('#side').innerHTML=`<details class="sd" ${SDOPEN||PCW()?'open':''}><summary>능력치 · 특성 · 스킬 · 매니저</summary><div class="sdb"><div class="cc" style="background:#fff"><div class="pen" style="font-size:22px">예상 평가 점수</div><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font:700 30px/1 'Galmuri11',monospace">${sc}</b><span class="gr" style="color:${gc.c};background:${gc.bg}">${cur[1]} 카드 예상</span></div><div style="font-size:12px;color:var(--ink2);margin-top:4px">${nx?`<b>${nx[1]}</b>까지 <b>+${Math.round((nx[0]-sc)*10)/10}</b> · `:''}기준 ${DRAFT.slice(0,4).reverse().map(x=>`${x[1]} <b>${x[0]}</b>`).join(' · ')}<br>마지막 대회 활약으로 <b>-4</b>~<b>+6</b> 변동</div></div>
+ $('#side').innerHTML=`<details class="sd" ${SDOPEN||PCW()?'open':''}><summary>능력치 · 특성 · 스킬 · 매니저</summary><div class="sdb">
  <div class="mini" style="--jc:${JER[P.jer][0]}"><div class="in">
    <div class="tname">${esc(P.name)}</div><div class="tbody">${POS[G.pos].n} · ${b.h}cm · ${b.w}kg · 성장판 ${b.h-b.h0<b.grow?b.plate:'닫힘'}</div>
    <div class="stats">${statRows(G.s)}</div></div></div>
@@ -1391,7 +1390,9 @@ async function bondCheck(){
  }
 }
 /* 주간 목표: 목표치 = 그 훈련을 2번 했을 때 예상 획득량 */
-function setGoal(){const ks=Object.keys(TR),w=ks.map(k=>{const s=Object.keys(TR[k].g)[0];return APT[G.pos][s]*(POS[G.pos].w[ST.indexOf(s)]+.05)});
+/* 주간 목표: 7개 훈련 중 내 포지션 핵심 능력치 훈련은 평균(1/7)보다 7.5%p 높게 */
+const GOAL_UP=.075;
+function setGoal(){const ks=Object.keys(TR),pri=primary(G.pos),rel=ks.map(k=>pri.includes(Object.keys(TR[k].g)[0])),R=rel.filter(Boolean).length,pR=1/ks.length+GOAL_UP,pO=(1-R*pR)/(ks.length-R),w=rel.map(x=>x?pR:pO);
  let r=rand()*w.reduce((a,b)=>a+b,0),k=ks[0];for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0){k=ks[i];break}}
  const s=Object.keys(TR[k].g)[0];G.goal={k,stat:s,n:Math.max(3,Math.round(2*calc(k,true)[s])),start:G.s[s]}}
 async function announceGoal(){const g=G.goal,l=leadK();hud();await say(l?vo(l,'goal',{s:SN[g.stat],n:g.n}):`이번 주는 ${SN[g.stat]}. ${g.n}만큼 올려 보자.`,nameOf(l),[`목표: ${SN[g.stat]} +${g.n}`])}
