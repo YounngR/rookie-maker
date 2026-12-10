@@ -486,29 +486,35 @@ const SN={TPT:'3점슛',MID:'미들슛',INS:'골밑슛',DRB:'드리블',PAS:'패
 const POS={
  PG:{n:'포인트가드',w:[.14,.08,.04,.18,.22,.02,.1,.1,.12],ih:178},
  SG:{n:'슈팅가드',w:[.2,.12,.06,.14,.1,.02,.14,.12,.1],ih:182},
- SF:{n:'스몰포워드',w:[.12,.12,.1,.1,.08,.08,.16,.14,.1],ih:186},
+ SF:{n:'스몰포워드',w:[.12,.1,.1,.1,.07,.11,.16,.14,.1],ih:186},
  PF:{n:'파워포워드',w:[.07,.1,.16,.07,.07,.16,.15,.12,.1],ih:190},
  C:{n:'센터',w:[.04,.08,.18,.04,.08,.2,.16,.12,.1],ih:193}};
-const GR={N:{c:'#5d626b',bg:'#eceef1',tb:.01,sp:.04,sk:.10,rel:.03,sell:10},R:{c:'#1F57D6',bg:'#e3ebff',tb:.03,sp:.12,sk:.18,rel:.06,sell:25},SR:{c:'#7a3fc0',bg:'#f0e7fb',tb:.05,sp:.2,sk:.28,rel:.1,sell:60},
- SSR:{c:'#9a6a00',bg:'#fff2cc',tb:.07,sp:.3,sk:.40,rel:.16,sell:200},UR:{c:'#c22a20',bg:'#ffe3e0',tb:.1,sp:.42,sk:.55,rel:.22,sell:800},T:{c:'#18806f',bg:'#e0f4ef',tb:0,sp:0,sk:0,rel:0,sell:0}};
-const SKP={N:.05,R:.07,SR:.09,SSR:.12,UR:.15},SKR={N:.05,R:.1,SR:.2,SSR:.3,UR:.4},REST_MIN={N:2,R:4,SR:6,SSR:8,UR:12};
+const GR={N:{c:'#5d626b',bg:'#eceef1',tb:0,sp:.03,sk:.10,rel:.03,sell:10},R:{c:'#1F57D6',bg:'#e3ebff',tb:.03,sp:.12,sk:.18,rel:.06,sell:25},SR:{c:'#7a3fc0',bg:'#f0e7fb',tb:.06,sp:.24,sk:.28,rel:.1,sell:60},
+ SSR:{c:'#9a6a00',bg:'#fff2cc',tb:.11,sp:.45,sk:.40,rel:.16,sell:200},UR:{c:'#c22a20',bg:'#ffe3e0',tb:.18,sp:.7,sk:.55,rel:.22,sell:800},T:{c:'#18806f',bg:'#e0f4ef',tb:0,sp:0,sk:0,rel:0,sell:0}};
+const SKP={N:.08,R:.09,SR:.09,SSR:.12,UR:.15},SKR={N:.05,R:.1,SR:.2,SSR:.3,UR:.4},REST_MIN={N:2,R:4,SR:6,SSR:8,UR:12};
 const GRS=['UR','SSR','SR','R','N'],RATE={UR:.01,SSR:.05,SR:.10,R:.20,N:.64};
 const RANKGOLD={N:130,R:180,SR:230,SSR:320,UR:500},PSELL={N:50,R:80,SR:110,SSR:180,UR:350},PULL=100;
 const bondB=v=>v>=100?.06:.01+Math.floor(v/30)*.01;
-const capF=(v,rel=0)=>{if(v>=95)return .05+.95*rel*.35;const f=v<60?1:v<75?.7:v<85?.42:.22;return f+(1-f)*rel};
+/* 성장 둔화: 높을수록 덜 오름. 92·96 이상은 전문 매니저 등급(rel)이 클수록 덜 막힘 */
+let CAP92=.03,CAP92R=.2,CAP96=.015,CAP96R=.1;
+const capF=(v,rel=0)=>{if(v>=96)return CAP96+rel*CAP96R;if(v>=92)return CAP92+rel*CAP92R;const f=v<60?1:v<75?.7:v<85?.42:.22;return f+(1-f)*rel};
+/* 소수점 성장은 확률로: 0.3이면 30% 확률로 +1 */
+const sround=v=>{const f=Math.floor(v);return f+(rand()<v-f?1:0)};
 const SKIN=['#f5d2b0','#e7b48a','#c98d5f','#9a6440','#6b4128'];
 const HAIRC=['#1d1a1a','#5a3a22','#c9a25a','#b8b8b8','#d64b2e'];
 const HAIRS=[['short','짧은머리'],['buzz','버즈컷'],['afro','아프로'],['long','장발'],['bald','민머리']];
 const JER=[['#D9352B','#ffffff'],['#1F57D6','#ffffff'],['#1f8a4c','#f2c14a'],['#F07B23','#222428'],['#2a2b31','#ffffff']];
 const NAMES=['강태풍','제이 킴','윤하늘','도건우','마커스 리','케빈 박','한라산','서준호','타일러 정','백두현'];
+/* 수비 훈련은 포지션마다 오르는 능력치가 다름: 가드는 외곽 수비(스틸), 포워드는 수비+리바운드 반반, 빅맨은 수비+리바운드 */
+const DEFG={PG:{DEF:6,ATH:2,IQ:2},SG:{DEF:6,ATH:2,IQ:2},SF:{DEF:6,REB:2,ATH:2,IQ:1},PF:{DEF:6,REB:4,IQ:2},C:{DEF:6,REB:4,IQ:2}};
 const TR={
  three:{n:'3점슛',bg:'gym',pose:'shoot',g:{TPT:7,MID:2,IQ:1},c:18,col:'#D9352B',bg2:'#fdeceb',r:'-1.5deg',dw:-.2},
  mid:{n:'미들슛',bg:'gym',pose:'shoot',g:{MID:7,TPT:2,INS:1,IQ:1},c:18,col:'#c25d12',bg2:'#fdf0e4',r:'1deg',dw:-.2},
  post:{n:'포스트업',bg:'gym',pose:'jump',g:{INS:7,REB:3,IQ:2},c:21,col:'#8a4a1c',bg2:'#f5ece4',r:'-.6deg',dw:.3},
  drive:{n:'드리블 돌파',bg:'gym',pose:'dribble',g:{DRB:7,ATH:2,INS:1,IQ:1},c:20,col:'#1f8a4c',bg2:'#e6f5ec',r:'1.4deg',dw:-.2},
- defense:{n:'수비·리바운드',bg:'gym',pose:'guard',g:{DEF:6,REB:4,IQ:2},c:20,col:'#1F57D6',bg2:'#e6edff',r:'-1deg',dw:-.2},
+ defense:{get n(){return G&&(G.pos==='PG'||G.pos==='SG')?'외곽 수비':'수비·리바운드'},bg:'gym',pose:'guard',get g(){return DEFG[G?G.pos:'C']},c:20,col:'#1F57D6',bg2:'#e6edff',r:'-1deg',dw:-.2},
  weight:{n:'웨이트 트레이닝',bg:'weight',pose:'lift',g:{ATH:7,INS:2,REB:1},c:23,col:'#3d4048',bg2:'#eceef1',r:'.8deg',dw:.8},
- film:{n:'패스',bg:'film',pose:'idle',g:{PAS:5,IQ:5},c:18,col:'#7a3fc0',bg2:'#f0e7fb',r:'-1.2deg',dw:-.2}};
+ film:{n:'패스',bg:'film',pose:'idle',g:{PAS:6,IQ:4},c:18,col:'#7a3fc0',bg2:'#f0e7fb',r:'-1.2deg',dw:-.2}};
 const MG={
  ot:{n:'오티스',role:'전통 빅맨',sp:'post',look:{skin:'#9a6440',hair:'#1d1a1a',hs:'bald',j:'#8a4a1c',t:'#f6ecd6',h:208,w:118}},
  hs:{n:'한스',role:'스트레치 빅',sp:'mid',look:{skin:'#f5d2b0',hair:'#c9a25a',hs:'part',j:'#d9a400',t:'#222428',h:206,w:98}},
@@ -656,8 +662,12 @@ function bodyTraits(b,pos){const ih=POS[pos].ih,big=pos==='C'||pos==='PF',gd=pos
  if(b.h>200)t.push('거인');if(b.h<170)t.push('언더독');
  if(wf>=3)t.push(big?'골밑 불도저':gd?'불도저 가드':'불도저');else if(wf>=1.5)t.push('탱크');
  if(wf<=-2.5)t.push(big?'차징 유도 장인':gd?'번개 가드':'깃털');else if(wf<=-1.2)t.push('슬림');return t}
-function mods(b,pos){const hf=(b.h-185)/10,wf=(b.w-idealW(b.h))/10,tr=bodyTraits(b,pos),
+/* 체형 보정: 전체 키(hf)·체중(wf) + 포지션 기준 키 차이(pr) */
+function mods(b,pos){const hf=(b.h-185)/10,wf=(b.w-idealW(b.h))/10,pr=(b.h-POS[pos].ih)/10,tr=bodyTraits(b,pos),gd=pos==='PG'||pos==='SG',bg=pos==='PF'||pos==='C',
  g={TPT:1-Math.max(0,hf)*.03,MID:1,INS:1+hf*.04+wf*.04,DRB:1-hf*.05-wf*.02,PAS:1-hf*.01,REB:1+hf*.05,DEF:1+hf*.01,ATH:1+wf*.03,IQ:1};
+ if(gd){g.DEF+=pr*.05;g.PAS+=pr*.03;g.DRB-=pr*.02;g.ATH-=Math.max(0,wf)*.03}
+ else if(pos==='SF'){g.REB+=pr*.04;g.DEF+=pr*.03;g.ATH-=Math.max(0,wf)*.03;g.INS+=Math.max(0,wf)*.02}
+ else{g.REB+=pr*.03;g.DEF+=pr*.04;g.INS+=wf*.02;g.ATH-=Math.max(0,wf)*.04;g.DRB-=Math.max(0,wf)*.02;g.DEF+=Math.max(0,-wf)*.03}
  tr.forEach(n=>{for(const k in BT[n].g)g[k]+=BT[n].g[k]});ST.forEach(k=>g[k]=+clamp(g[k],.7,1.45).toFixed(2));
  return {g,tr,tank:tr.some(n=>HEAVY.includes(n))?1.2:tr.includes('탱크')?1.1:1,hf,wf}}
 const APT={C:{TPT:.7,MID:.85,INS:1.1,DRB:.7,PAS:.8,REB:1.1,DEF:1.05,ATH:1,IQ:1},PF:{TPT:.8,MID:.95,INS:1.1,DRB:.8,PAS:.85,REB:1.1,DEF:1.05,ATH:1,IQ:1},
@@ -677,7 +687,7 @@ const TD={'스나이퍼':'3점슛 성공률 +4%','스트레치 빅':'빅맨인�
  '기분파':'절호조·부진·최악의 효과가 2배',
  '흐트러진 생활':'체중 +4kg, 훈련 효과 -8%. 훈련을 4번 하면 풀린다','야식 중독':'체중 +8kg, 이후 외출마다 +2kg, 운동능력 성장 -10%, 휴식 최저 회복 -10','스캔들':'주목도 -15, 평가 점수 -3',
  '외골수':'가장 많이 한 훈련 효과 -20%, 경기 턴오버 +10%','번아웃':'훈련 체력 소모 +10%, 휴식 최대 회복 -15. 휴식을 2번 하면 풀린다','실전 공포증':'4쿼터 슛 -4%'};
-const TCOND={'기적의 사나이':'실패 확률 78% 이상에서 훈련 성공','황금 인맥':'매니저 3명 모두 인연 60','오뚝이':'훈련 실패 3번','철저한 자기관리':'7주차까지 실패 0번 + 훈련 16번(같은 훈련은 5번까지만 인정)',
+const TCOND={'기적의 사나이':'실패 확률 78% 이상에서 훈련 성공','황금 인맥':'매니저 3명 모두 인연 60','오뚝이':'훈련 실패 5번','철저한 자기관리':'7주차까지 실패 0번 + 훈련 16번(같은 훈련은 5번까지만 인정)',
  '빅마우스':'도발 선택 2번','팀 퍼스트':'배려 선택 2번','기분파':'절호조와 부진 이하를 모두 경험','흐트러진 생활':'외출 3턴 연속','야식 중독':'외출 총 6번','스캔들':'외출 총 8번',
  '외골수':'같은 훈련 10번','번아웃':'휴식·외출 없이 8턴 연속 훈련','실전 공포증':'선택 대회 2번 모두 불참','올라운더':'9개 능력치 모두 62 이상'};
 const PEN=['흐트러진 생활','야식 중독','스캔들','외골수','번아웃','실전 공포증'],GROW=['기적의 사나이','황금 인맥','오뚝이','철저한 자기관리','빅마우스','팀 퍼스트','기분파'];
@@ -1063,19 +1073,19 @@ const vo=(k,key,o)=>{const v=VO[k]&&VO[k][key];if(!v)return '';return fill(Array
 /* ---------- 도감 ---------- */
 const ENDS=[
  [1,0,'동네 공원 농구','"오늘 여섯 시, 공원. 늦으면 깍두기다."','city'],
- [2,55,'조기 농구회','평균 나이 쉰둘. 내가 막내다. 물은 내가 뜬다.','city'],
- [3,61,'시민 농구단','유니폼은 각자 사 입는다. 등번호는 선착순.','gym'],
- [4,65,'실업팀','오전엔 창고, 오후엔 농구. 명함이 두 장 생겼다.','gym'],
- [5,68,'3대3 프로','쇼핑몰 주차장이 홈코트다. 관중은 장 보러 온 사람들.','city'],
- [6,71,'프로 2군','버스로 다섯 시간. 경기는 사십 분.','gym'],
- [7,74,'프로 벤치','박수를 제일 크게 친다. 그것도 실력이란다.','arena'],
- [8,76,'프로 식스맨','감독이 이쪽을 본다. 벌써 일어났다.','arena'],
+ [2,54,'조기 농구회','평균 나이 쉰둘. 내가 막내다. 물은 내가 뜬다.','city'],
+ [3,60,'시민 농구단','유니폼은 각자 사 입는다. 등번호는 선착순.','gym'],
+ [4,62,'실업팀','오전엔 창고, 오후엔 농구. 명함이 두 장 생겼다.','gym'],
+ [5,66,'3대3 프로','쇼핑몰 주차장이 홈코트다. 관중은 장 보러 온 사람들.','city'],
+ [6,70,'프로 2군','버스로 다섯 시간. 경기는 사십 분.','gym'],
+ [7,72,'프로 벤치','박수를 제일 크게 친다. 그것도 실력이란다.','arena'],
+ [8,75,'프로 식스맨','감독이 이쪽을 본다. 벌써 일어났다.','arena'],
  [9,78,'프로 주전','전광판에 내 얼굴이 떴다. 눈 감은 사진으로.','arena'],
- [10,80,'프로 에이스','막판엔 다들 나한테 공을 준다. 이제 도망도 못 간다.','court'],
- [11,83,'해외 리그','말은 안 통하는데 패스는 통한다.','court'],
- [12,85,'NBA 하부 리그','전화기를 손에 쥐고 잔다. 언제 부를지 모르니까.','dorm'],
- [13,87,'NBA 벤치','2라운드 막바지, 내 이름. 발음은 틀렸다.','arena'],
- [14,89,'NBA 주전','어릴 때 붙여 둔 포스터 속 선수가 오늘 내 매치업이다.','court'],
+ [10,81,'프로 에이스','막판엔 다들 나한테 공을 준다. 이제 도망도 못 간다.','court'],
+ [11,84,'해외 리그','말은 안 통하는데 패스는 통한다.','court'],
+ [12,86,'NBA 하부 리그','전화기를 손에 쥐고 잔다. 언제 부를지 모르니까.','dorm'],
+ [13,88,'NBA 벤치','2라운드 막바지, 내 이름. 발음은 틀렸다.','arena'],
+ [14,90,'NBA 주전','어릴 때 붙여 둔 포스터 속 선수가 오늘 내 매치업이다.','court'],
  [15,92,'NBA 올스타','이제 누가 내 포스터를 붙인다.','court'],
  [16,0,'재야의 고수','영상은 하나도 없는데, 붙어 본 사람은 다 안다.','city'],
  [17,0,'농구 유튜버','구독자 80만. 슛은 잘 안 들어간다. 그게 더 잘 팔린다.','film'],
@@ -1233,14 +1243,15 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
   const bs=[...document.querySelectorAll('#cmds button:not([disabled])')];if(bs[i]){e.preventDefault();bs[i].click()}}});
 $('#tGear').onclick=()=>{const o=$('#tools').classList.toggle('open');$('#tGear').setAttribute('aria-expanded',o)};
 /* ---------- 상태 변화 ---------- */
-let SCOFF=1.5,GOLDB=60,MIRF=78;
+let POSADJ={PG:-3,SG:2,SF:4,PF:-1,C:-3};
+let SCOFF=3,GOLDB=60,MIRF=78;
 const FAILPT=[[80,0],[70,8],[60,20],[50,30],[40,41],[30,53],[20,66],[10,78],[0,90]];
 function failBase(sta){if(sta>=80)return 0;for(let i=1;i<FAILPT.length;i++){const [s1,f1]=FAILPT[i-1],[s0,f0]=FAILPT[i];if(sta>=s0)return f0+(f1-f0)*(sta-s0)/(s1-s0)}return 90}
 const failOf=tri=>{let f=failBase(G.sta);if(f>0||G.fadj>0)f+=(G.fadj||0)+(G.stairs?10:0);f=clamp(Math.round(f),0,95);return tri?Math.round(f/2):f};
 const gmul=fr=>fr?Math.min(5,(1+.7*fr/100)/(1-fr/100)):1;
 const gOf=k=>G.gr[k]||'N';
 const condMul=()=>{const c=COND[G.cond][2];return tr('기분파')&&(G.cond===4||G.cond<=1)?1+(c-1)*2:c};
-function addStat(k,v,q,raw){if(v>0&&!raw)v=Math.max(1,Math.round(v*capF(G.s[k])));const o=G.s[k];G.s[k]=clamp(o+v,1,99);const d=G.s[k]-o;if(d&&!q)chip(`${SN[k]} ${d>0?'+':''}${d}`,d<0);return d}
+function addStat(k,v,q,raw){if(v>0&&!raw)v=sround(v*capF(G.s[k]));const o=G.s[k];G.s[k]=clamp(o+v,1,99);const d=G.s[k]-o;if(d&&!q)chip(`${SN[k]} ${d>0?'+':''}${d}`,d<0);return d}
 const addAll=v=>{ST.forEach(k=>addStat(k,v,1));chip(`전 능력치 ${v>0?'+':''}${v}`,v<0)};
 const addSta=(v,q)=>{const o=G.sta;G.sta=clamp(G.sta+v,0,100);const d=Math.round(G.sta-o);if(d&&!q)chip(`체력 ${d>0?'+':''}${d}`,d<0)};
 const addCond=(v,q)=>{const o=G.cond;G.cond=clamp(G.cond+v,0,4);if(G.cond===4)G.cHigh=1;if(G.cond<=1)G.cLow=1;if(G.cond!==o&&!q)chip(`컨디션 ${COND[G.cond][0]}`,G.cond<o)};
@@ -1249,11 +1260,11 @@ const addHype=(v,q)=>{const o=G.hype;G.hype=clamp(G.hype+v,0,100);if(G.hype!==o&
 const addW=(v,q)=>{G.b.w=Math.round((G.b.w+v)*10)/10;G.m=mods(G.b,G.pos);if(!q&&Math.abs(v)>=1)chip(`체중 ${v>0?'+':''}${v}kg`)};
 const lvOf=k=>Math.min(5,1+Math.floor((G.cnt[k]||0)/4)+(G.lvb[k]||0));
 const costOf=k=>Math.round(TR[k].c*G.m.tank*(sk('철인')?.8:1)*(tr('번아웃')?1.1:1)*(G.hell>0?1.5:1));
-function calc(k,noGamble){const T=TR[k],sup=G.sup[k]||[],tri=sup.length===3,fr=noGamble?0:failOf(tri);let b=0,rel=0;
+function calc(k,noGamble,exact){const T=TR[k],sup=G.sup[k]||[],tri=sup.length===3,fr=noGamble?0:failOf(tri);let b=0,rel=0;
  for(const n of sup){const g=GR[gOf(n)],spec=MG[n].sp===k;b+=(spec?g.sp:g.tb)+bondB(G.bond[n]);if(spec)rel=Math.max(rel,g.rel)}
  const pen=(tr('흐트러진 생활')?.92:1)*(tr('외골수')&&G.obs===k?.8:1)*(G.sponsor?1.05:1)*(G.hell>0?1.5:1)*(G.boost[k]?1.5:1);
  const m=(1+.08*(lvOf(k)-1))*condMul()*(1+b)*(tri?1.4:1)*gmul(fr)*pen,o={};
- for(const s in T.g)o[s]=Math.max(1,Math.round(T.g[s]*m*G.m.g[s]*APT[G.pos][s]*(s==='ATH'&&tr('야식 중독')?.9:1)*capF(G.s[s],rel)));return o}
+ for(const s in T.g){const v=T.g[s]*m*G.m.g[s]*APT[G.pos][s]*(s==='ATH'&&tr('야식 중독')?.9:1)*capF(G.s[s],rel);o[s]=exact?v:Math.max(G.s[s]>=99?0:1,Math.round(v))}return o}
 function growBody(){G.b.w=Math.round(G.b.w*10)/10;G.m=mods(G.b,G.pos)}
 /* 특성 목록: 한계 돌파는 같은 능력치 특성을 대체해서 보이고, 외출 페널티는 마지막 단계만 보인다 */
 const statOfT=n=>Object.keys(STT).find(k=>STT[k].includes(n));
@@ -1275,7 +1286,7 @@ async function checkTraits(){
   const L=limName(k);if(G.s[k]>=99&&!G.st.includes(L)){G.st.push(L);dexAdd('tr',L);hud();await cutin({kind:'승급',name:L,desc:tdesc(L),g:'UR',mgs:['me'],id:'tr-lim'})}}
  if(!G.st.includes('올라운더')&&ST.every(k=>G.s[k]>=TH_ALL)){G.st.push('올라운더');dexAdd('tr','올라운더');hud();await cutin({kind:'능력치 특성',name:'올라운더',desc:TD['올라운더'],g:'T',mgs:['me'],id:'tr-all'})}
  if(G.deck.length===3&&G.deck.every(k=>G.bond[k]>=GOLDB))await gainT('황금 인맥',`매니저 3명 인연 ${GOLDB}`,'UR');
- if(G.fails>=3&&!G.gt.includes('기적의 사나이'))await gainT('오뚝이','훈련 실패 3번');
+ if(G.fails>=5&&!G.gt.includes('기적의 사나이'))await gainT('오뚝이','훈련 실패 5번');
  if(!G.gt.includes('빅마우스')&&!G.gt.includes('팀 퍼스트')){if(G.provoke>=2)await gainT('빅마우스','도발 2번');else if(G.care>=2)await gainT('팀 퍼스트','배려 2번')}
  if(G.cHigh&&G.cLow)await gainT('기분파','절호조와 부진을 모두 겪음');
  if(G.outStreak>=3&&!G.pen.includes('흐트러진 생활')){G.messy=0;addW(4);await gainT('흐트러진 생활','외출 3턴 연속')}
@@ -1353,8 +1364,8 @@ async function doTrain(k){
  if(failed){const m=Object.keys(T.g)[0];G.fails++;addSta(-Math.round(cost/2));addStat(m,tr('오뚝이')?-2:-5);addCond(-1);scene.pose='idle';
   const inj=fr>=70&&rand()<.25;if(inj)addStat('ATH',-2);hud();await say(inj?pick(LN.injury):pick(LN.fail),'');
   if(G.sta<=0)G.forced=true;return}
- const gain=calc(k);G.cnt[k]=(G.cnt[k]||0)+1;G.effT[k]=Math.min(5,(G.effT[k]||0)+1);
- for(const s in gain)addStat(s,gain[s],0,1);addSta(-cost);sup.forEach(n=>addBond(n,tri?12:7,1));addHype(fr>=50?3:1,1);addW(T.dw,1);
+ const gain=calc(k,false,true);G.cnt[k]=(G.cnt[k]||0)+1;G.effT[k]=Math.min(5,(G.effT[k]||0)+1);
+ for(const s in gain)addStat(s,sround(gain[s]),0,1);addSta(-cost);sup.forEach(n=>addBond(n,tri?12:7,1));addHype(fr>=50?3:1,1);addW(T.dw,1);
  if(G.boost[k])delete G.boost[k];
  if(G.pen.includes('흐트러진 생활')&&++G.messy>=4)await loseT('흐트러진 생활','방을 치웠다. 밥도 제때 먹었다. 생활이 돌아왔다.');
  hud();
@@ -1595,7 +1606,7 @@ async function specialEv(id){if(id==='dream'){if(!G.used.includes('dream'))await
 
 const ovrFor=p=>Math.round(ST.reduce((a,k,i)=>a+G.s[k]*POS[p].w[i],0));
 /* ---------- 경기 시뮬레이션 ---------- */
-let EXP={C:36,PF:32,SF:23,SG:24,PG:25};
+let EXP={C:46,PF:44,SF:30,SG:27,PG:24};
 const staF=()=>tr('철저한 자기관리')||G.sta>=50?1:1-(50-G.sta)/50*.25;
 const CAP_SHOT=.15,CAP_MATE=.12,CAP_STL=2;
 function simGame(str){
@@ -1810,7 +1821,7 @@ async function tourney(i){
  if(t.opt){const c=await choose(`${t.n} 초청장이 왔다. 나갈지는 알아서 하래.`,['나간다','안 나가고 다 같이 고기 먹는다'],'');
   if(c===1){G.skipped=(G.skipped||0)+1;await runEv('team');if(G.skipped>=2)await gainT('실전 공포증','선택 대회 2번 모두 불참');G.inTour=0;hud();return}}
  else await say(t.fin?pick(['쇼케이스 당일. 관중석 맨 앞줄에 정장 입은 사람들이 서른 명.','라커룸이 조용하다. 다들 신발 끈만 다시 묶는다.']):pick(['챔피언십. 체육관 밖까지 줄이 섰다.','챔피언십 날. 몸 풀다가 공을 두 번 놓쳤다.']),'');
- const g=await playGame(t);addStat('IQ',3,1,1);chip('BQ +3 (대회 경험)');
+ const g=await playGame(t);addStat('IQ',2,1,1);chip('BQ +2 (대회 경험)');
  if(t.opt){if(g.win){addAll(3);addHype(10);await fin(pick(['트로피는 생각보다 가볍다.','시상식에서 이름을 틀리게 불렀다. 그래도 받았다.']))}
   else{addSta(-40);addCond(-1);await fin(pick(['돌아오는 버스에서 아무도 말을 안 했다.','라커룸 바닥에 한참 앉아 있었다.']))}}
  else if(t.big){if(g.win){addAll(4);addHype(15);await fin('우승. 누가 내 머리에 음료수를 부었다. 끈적하다.')}
@@ -1871,7 +1882,7 @@ async function turnLoop(resumed){
   G.turn=25;checkpoint('result');result();
 }
 /* ---------- 결과 & 카드 ---------- */
-function evalScore(perf=0){const pos=POS[G.pos];return Math.round((ovrFor(G.pos)+perf+G.hype*.06+G.skills.reduce((a,n)=>a+(G.inc.includes(n)?.4:.8),0)+traitsPos().length*.6+(tr('언더독')?3:0)+clamp((G.b.h-pos.ih)/3,-3,3)+SCOFF+(G.evalB||0)-(G.pen.includes('스캔들')?3:0))*10)/10}
+function evalScore(perf=0){const pos=POS[G.pos];return Math.round((ovrFor(G.pos)+perf+G.hype*.06+G.skills.reduce((a,n)=>a+(G.inc.includes(n)?.4:.8),0)+traitsPos().length*.6+(tr('언더독')?3:0)+clamp((G.b.h-pos.ih)/3,-3,3)+SCOFF+(POSADJ[G.pos]||0)+(G.evalB||0)-(G.pen.includes('스캔들')?3:0))*10)/10}
 let HYW=.3,ENDOFF=0;
 function careerOf(score,rank){const cs=score*(1-HYW)+G.hype*HYW+ENDOFF;const gi=GRS.indexOf(rank);
  const top=[...ST].sort((a,b)=>G.s[b]-G.s[a])[0];
