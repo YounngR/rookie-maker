@@ -1,0 +1,19 @@
+.dlg{grid-area:dlg;position:relative;margin:6px 6px 0;background:#fff;border:3px solid #000;box-shadow:0 0 0 3px #fff,0 0 0 6px #000;border-radius:2px;padding:12px 14px;min-height:92px;cursor:pointer}
+.who{position:absolute;top:-17px;left:10px;background:#e3ebff;color:var(--ink);border:3px solid #000;padding:1px 10px;font-size:13px}
+.txt{font-size:16px;white-space:pre-line;min-height:2.8em}
+.dch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dc{font-size:12px;padding:2px 8px;border-radius:12px;background:#dff2e5;border:1px solid #9fd3ae}
+.dc.dn{background:#fbe3e1;border-color:#eba59e}
+.opts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:6px}
+.ob{border:2px solid #000;background:#fff;padding:6px 12px;min-height:44px;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #000}
+.ob:hover{background:#fff4e6}
+.c{flex:1 1 170px;text-align:left}
+.nx{border:0;box-shadow:none;background:none;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.log{max-height:7.5em;overflow:auto;font-size:14px}
+.log .me{color:var(--red)}.log .q{color:var(--ink2)}
+.mbx{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding-bottom:6px;margin-bottom:6px;border-bottom:2px dashed #c9ccd2;font-size:14px}
+.mbx b{font:700 20px 'Galmuri11',monospace}
+@media(max-width:767px){.dlg{min-height:64px;padding:8px 12px}}
+@media(min-width:1024px){.dlg{margin:6px 6px 0}.inMatch{align-self:stretch;margin:0}.inMatch .log{max-height:calc(var(--sh,500px) - 70px)}}
+@media(min-width:1024px) and (max-width:1599px){.dlg{min-height:86px;margin:0}}

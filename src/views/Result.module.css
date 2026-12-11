@@ -1,0 +1,13 @@
+.rs{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+.big{font:700 clamp(64px,12vw,110px)/.9 'Galmuri11',monospace}
+.ovrL{font-size:24px}
+.ovr{font:700 44px/1 'Galmuri11',monospace}
+.pick{font-size:clamp(32px,5vw,46px);line-height:1;color:var(--blue);margin:10px 0}
+.endl{font-size:16px;margin:4px 0 8px}
+.endc{width:100%;max-width:384px;image-rendering:pixelated;border:2px solid var(--ink)}
+.scout{font-size:25px;line-height:1.15;margin-top:12px}
+.tlog{display:grid;gap:4px;margin-top:12px;font-size:13px}
+.reward{margin-top:12px;background:#fff3c4}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+@media(max-width:780px){.rs{grid-template-columns:minmax(0,1fr)}}

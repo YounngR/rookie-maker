@@ -1,0 +1,16 @@
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.bxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:stretch}
+.pc{border:2px solid var(--ink);border-radius:8px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;font-size:14px}
+.pc b{font-size:16px}
+.mc{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;justify-items:stretch;font-size:14px;min-height:0}
+.hd{display:flex;gap:10px;align-items:center;min-width:0}.hd>div{min-width:0}
+.pimg{flex:none;width:48px;height:72px;image-rendering:pixelated;border:2px solid var(--ink);border-radius:4px;background:#fff;margin:0 0 6px 8px}
+.jrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:14px}
+.jrow :global(.sw){width:36px;height:36px}
+.pc .jrow:first-of-type{margin-top:auto}
+.numl{display:flex;align-items:center;gap:8px;font-size:14px}
+.numi{width:72px!important;min-height:44px;font:700 18px 'Galmuri11',monospace!important;border:2px solid var(--ink)!important;border-radius:6px;padding:0 8px!important}
+.act{margin-top:auto;padding-top:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;width:100%}
+.act :global(.btn){min-height:44px;font-size:14px;padding:0 12px}
+.dup{white-space:normal;text-align:left;height:auto;padding:8px 12px;max-width:100%;margin-bottom:12px}
+.msg{min-height:1.4em}

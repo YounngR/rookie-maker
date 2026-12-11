@@ -1,0 +1,10 @@
+.menu{display:grid;gap:22px}
+.mnb{padding:18px 20px 22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px}
+.mnb :global(.mag){min-height:150px;padding:20px 14px 14px;gap:6px}
+.mnb :global(.mag) b{font:700 22px/1.2 'Galmuri11',monospace}
+.mnb :global(.mag) small{font-size:13px}
+.soon{justify-self:start;background:#fff;border:2px solid var(--ink);border-radius:3px;padding:1px 6px;font-size:12px}
+.cont{display:block;width:100%;margin:0 0 14px;min-height:56px;font:700 18px 'Galmuri11',monospace;background:#fff3c4;border:3px solid var(--ink);border-radius:6px;color:var(--ink);cursor:pointer;text-align:left;padding:10px 16px}
+.cont small{display:block;font:400 14px/1.4 inherit}
+@media(max-width:900px){.mnb{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.mnb{grid-template-columns:repeat(2,minmax(0,1fr))}}

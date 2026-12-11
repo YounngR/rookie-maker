@@ -1,0 +1,25 @@
+.make{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.form{padding:18px 22px 22px;display:grid;gap:18px}
+.form h2{font-size:40px;color:var(--blue)}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:'Nanum Pen Script',cursive;font-size:25px;line-height:1;margin-bottom:8px}
+.lab small{font:13px 'Galmuri11',monospace;color:var(--ink2)}
+.inl{display:flex;gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg :global(.btn:disabled){background:#eceef1;color:#6b7078;border-color:#9aa0a8;cursor:not-allowed}
+.roll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.roll div{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:8px;text-align:center;font-size:12px}
+.roll b{display:block;font:700 clamp(15px,4.4vw,22px)/1.2 'Galmuri11',monospace;white-space:nowrap}
+.mgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.step{display:grid;gap:18px;border-top:2px dashed #c9ccd2;padding-top:16px}
+.stepb{width:100%}
+.mc{text-align:left;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px;cursor:pointer;display:grid;gap:4px;align-content:start;position:relative}
+.mc.on{background:#fff6ea;border-color:var(--ball);box-shadow:0 0 0 3px var(--ball)}
+.mc.blocked{background:#eef0f3}
+.mc b{font-size:15px}.mc small{font-size:14px;color:var(--ink2)}
+.mc :global(.cx){max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ck{position:absolute;top:8px;right:8px;width:22px;height:22px;border:2px solid var(--ink);border-radius:4px;background:#fff;display:grid;place-items:center;font-size:13px}
+.note{font-size:14px;margin-top:6px;color:var(--ink2)}
+.help{font-size:12px;margin:0 0 8px;color:var(--ink2)}
+.empty{grid-column:1/-1;font-size:14px;background:#fff3c4;border:2px solid var(--ink);border-radius:6px;padding:10px}
+@media(max-width:820px){.make{grid-template-columns:minmax(0,1fr)}.make :global(.tcard){transform:none}.mgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.mgs{grid-template-columns:minmax(0,1fr)!important}}

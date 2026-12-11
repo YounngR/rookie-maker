@@ -1,0 +1,18 @@
+.gacha{display:grid;gap:22px}
+.gfx{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.gfx::before{content:'';position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,var(--r1) 0 10deg,var(--r2) 10deg 20deg);animation:spin 6s linear infinite}
+.ur::before{background:repeating-conic-gradient(from 0deg,#D9352B 0 8deg,#F07B23 8deg 16deg,#f2c14a 16deg 24deg,#1F57D6 24deg 32deg);animation-duration:3s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gcard{position:relative;background:#fff;border:4px solid var(--gc);border-radius:12px;padding:12px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:min(88%,520px);box-shadow:0 0 0 6px #fff,0 0 30px 10px rgba(255,255,255,.8);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+.gcard canvas{width:96px;height:108px;image-rendering:pixelated}
+.gg{font:700 clamp(40px,8vw,64px)/1 'Galmuri11',monospace;color:var(--gc)}
+.gn{font:700 22px/1.2 'Galmuri11',monospace;color:var(--ink)}
+.gd{font-size:13px;color:var(--ink2)}
+.rates{display:flex;flex-wrap:wrap;gap:8px}
+.rates span{background:#fff;border:2px solid currentColor;border-radius:4px;padding:4px 10px;font:700 14px/1 'Galmuri11',monospace}
+.gbtns{display:flex;flex-wrap:wrap;gap:10px}
+.gbtns :global(.go){flex:1 1 220px}
+.msg{min-height:1.5em}
+.cardsg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.cardsg{grid-template-columns:repeat(3,minmax(0,1fr))}}
