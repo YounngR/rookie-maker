@@ -14,7 +14,7 @@ npm run preview   # 배포 빌드 미리보기
 npm run bot -- --n 2000 --deck UR,N,N --pos SF   # 화면 없이 자동 플레이로 밸런스 측정
 ```
 
-`main`에 push하면 GitHub Actions가 빌드해서 Pages에 올린다.
+배포는 자동으로 하지 않는다. Actions → "Deploy to GitHub Pages" → Run workflow를 누르면 테스트·빌드 후 Pages에 올린다.
 
 ## 구조
 

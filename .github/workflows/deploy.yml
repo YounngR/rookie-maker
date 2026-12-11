@@ -1,8 +1,7 @@
 name: Deploy to GitHub Pages
 
+# 자동 배포하지 않는다. 배포할 때만 Actions 탭에서 Run workflow (또는 gh workflow run deploy.yml)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
