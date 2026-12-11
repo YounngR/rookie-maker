@@ -18,7 +18,12 @@ export interface SaveData { account: AccountData; run: Checkpoint | null }
 
 /* 개발 서버(npm run dev)는 dev- 키를 따로 쓴다 */
 export const PREFIX = __DEV_PANEL__ ? 'dev-' : '';
-export const KEY = { account: PREFIX + 'rm-account', run: PREFIX + 'rm-run3', legacyBackup: PREFIX + 'rm-legacy-0.6' };
+export const KEY = { account: PREFIX + 'rm-account', run: PREFIX + 'rm-run3', legacyBackup: PREFIX + 'rm-legacy-0.6', sync: PREFIX + 'rm-sync' };
+
+/** 로컬 데이터가 마지막으로 바뀐 시각과 서버 계정 (서버와 비교용) */
+export interface SyncMeta { updatedAt: number; uid: string | null }
+export const readMeta = (): SyncMeta => ({ updatedAt: 0, uid: null, ...(readJSON<SyncMeta>(KEY.sync) || {}) });
+export const writeMeta = (m: SyncMeta) => writeJSON(KEY.sync, m);
 const LEGACY = ['rm-ver', 'rm-gold', 'rm-mgs', 'rm-cards', 'rm-seen', 'rm-set', 'rm-dex', 'rm-run', 'rm-draft'];
 
 export const emptyDex = (): Dex => ({ end: {}, ev: {}, sk: {}, tr: {}, leg: [], nw: [], skf: {} });

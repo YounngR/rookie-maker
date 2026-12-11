@@ -13,6 +13,7 @@ import { PixelCanvas } from '../render/PixelCanvas';
 import { useAccount } from '../store/accountStore';
 import { useGame } from '../store/gameStore';
 import { Cutin } from '../ui/Cutin';
+import { SaveBadge } from '../ui/SaveBadge';
 import { Dialogue } from '../ui/Dialogue';
 import { Chip } from '../ui/Icon';
 import { StatBar } from '../ui/StatBar';
@@ -57,6 +58,7 @@ function Top() {
       <div className={s.gt1}>
         <h2 className="pen">{G.inTour ? TN[G.tour]?.n : `${W}주차 · ${((G.turn - 1) % 3) + 1}턴째`}</h2>
         <span className={s.left}>남은 {Math.max(0, 25 - G.turn)}턴</span>
+        <SaveBadge />
         {gl && (
           <span className={cx(s.goal, pk > 0 && s.goalNew)} key={pk}>
             목표 <b>{SN[gl.stat]} +{gl.n}</b> · 지금 <b>+{Math.max(0, G.s[gl.stat] - gl.start)}</b>

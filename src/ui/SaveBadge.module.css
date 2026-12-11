@@ -1,0 +1,7 @@
+.b{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;background:#fffdf4;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:2px 10px;font-size:12px;min-height:28px}
+.b i{width:8px;height:8px;border-radius:50%;background:#9aa0a8}
+.saved i{background:#2E9E50}
+.saving i{background:#e0a800;animation:p 1s steps(2) infinite}
+.offline{background:#fbe3e1}.offline i{background:#c22a20}
+@keyframes p{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.saving i{animation:none}}

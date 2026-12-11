@@ -13,11 +13,14 @@ import { Codex } from './views/Codex';
 import { Settings } from './views/Settings';
 import { Tooltip } from './ui/Tooltip';
 import { Modal, ask } from './ui/Modal';
+import { SaveBadge } from './ui/SaveBadge';
+import { startSync } from './state/sync';
 
 /* 배포 빌드에서는 __DEV_PANEL__이 false라서 이 import 자체가 빠진다 */
 const DevPanel = __DEV_PANEL__ ? lazy(() => import('./dev/DevPanel')) : null;
 
 testStorage();
+startSync();
 
 export function App() {
   const screen = useGame((x) => x.screen), go = useGame((x) => x.go), run = useGame((x) => x.run);
@@ -46,6 +49,7 @@ export function App() {
           <h1 className="logo"><span>ROOKIE</span><span>MAKER</span></h1>
           <div className="hr">
             <span className="goldc">{gold.toLocaleString()} 골드</span>
+            <SaveBadge />
             {screen !== 'game' && <button className="btn" onClick={() => go('set')}>설정</button>}
             {screen !== 'menu' && screen !== 'game' && <button className="btn" onClick={() => go('menu')}>메인 메뉴</button>}
           </div>

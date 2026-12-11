@@ -1,0 +1,24 @@
+name: Supabase keepalive
+
+# 무료 플랜은 7일 동안 요청이 없으면 프로젝트가 일시 정지된다.
+# 3일마다 가벼운 조회를 1번 보낸다 (RLS 때문에 결과는 빈 목록).
+on:
+  schedule:
+    - cron: '17 3 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 조회 1번
+        env:
+          URL: ${{ secrets.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Supabase secrets가 없어 건너뜀"; exit 0; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/profiles?select=user_id&limit=1" -H "apikey: $KEY")
+          echo "응답 $code"
+          test "$code" = "200"

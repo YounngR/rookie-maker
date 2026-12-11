@@ -32,3 +32,12 @@ npm run bot -- --n 2000 --deck UR,N,N --pos SF   # 화면 없이 자동 플레�
 같은 시드와 같은 입력이면 같은 결과가 나와서, 턴 시작 상태와 그 턴의 입력만 저장해 이어하기를 한다.
 
 스프라이트를 `public/assets/images`에 넣으면 코드 도트 대신 쓴다 (`player_s|m|l.json/png`, `npc_<매니저>.json/png`, `bg_<배경>.png`).
+
+## 서버 저장 (Supabase)
+
+- 환경 변수 `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (공개용 키만). 로컬은 `.env.local`(`.env.example` 참고), 배포는 GitHub Actions secrets.
+- 값이 없으면 localStorage만으로 돈다.
+- 처음 실행하면 익명 로그인. 저장은 localStorage에 먼저 하고 서버에는 2초 모아서 올린다. 시작할 때 `updated_at`이 최신인 쪽을 쓴다.
+- 테이블과 RLS: `supabase/schema.sql`
+- `supabase-keepalive` 워크플로가 3일마다 조회 1번을 보내 무료 플랜 일시 정지를 막는다.
+- 지금은 골드·뽑기를 브라우저에서 계산한다(혼자 하는 모드). 온라인 대전 때 뽑기·보상·경기 계산을 Edge Function으로 옮긴다.

@@ -4,6 +4,8 @@ import { accountData, useAccount } from '../store/accountStore';
 import { useGame } from '../store/gameStore';
 import { exportCode, freshAccount, parseCode } from '../state/save';
 import { ask } from '../ui/Modal';
+import { useSync } from '../state/sync';
+import { supabase } from '../state/supabase';
 
 export function Settings() {
   const set = useAccount((x) => x.set), setSettings = useAccount((x) => x.setSettings), replaceAll = useAccount((x) => x.replaceAll);
@@ -39,6 +41,7 @@ export function Settings() {
           <button className={tog(set.spd !== 1)} onClick={() => setSettings({ spd: set.spd === 1 ? 2 : set.spd === 2 ? 0 : 1 })}>경기 {set.spd === 0 ? '결과만' : '×' + set.spd}</button>
         </div>
       </div>
+      <Account />
       <div className="sgrp">
         <h3>세이브 내보내기</h3>
         <p>지금 데이터를 코드로 만들어요. 다른 브라우저나 기기에서 불러올 수 있어요.</p>
@@ -88,5 +91,28 @@ export function Settings() {
         <p role="status">{rstMsg}</p>
       </div>
     </section>
+  );
+}
+
+/* 계정 연결: 지금은 자리만. 나중에 카카오·구글을 붙이면 supabase.auth.linkIdentity로
+   지금 익명 계정에 연결해서 같은 user_id(=같은 데이터)를 그대로 쓴다 */
+function Account() {
+  const { status, uid, anon } = useSync();
+  return (
+    <div className="sgrp">
+      <h3>계정 연결</h3>
+      {!supabase ? (
+        <p>서버 저장이 꺼져 있어요. 데이터는 이 기기에만 저장돼요.</p>
+      ) : uid ? (
+        <p>{anon ? '자동으로 만든 게스트 계정' : '연결된 계정'}으로 서버에 저장하고 있어요 (계정 {uid.slice(0, 8)}). {status === 'offline' ? '지금은 서버에 연결되지 않아 이 기기에만 저장 중이에요.' : ''}</p>
+      ) : (
+        <p>서버에 연결하는 중이에요. 연결되지 않아도 이 기기에는 저장돼요.</p>
+      )}
+      <p>카카오·구글 계정을 연결하면 다른 기기에서도 이어서 할 수 있어요. 연결해도 지금 데이터는 그대로 이어져요.</p>
+      <div className="srow">
+        <button className="btn" disabled>카카오 연결 (준비 중)</button>
+        <button className="btn" disabled>구글 연결 (준비 중)</button>
+      </div>
+    </div>
   );
 }
