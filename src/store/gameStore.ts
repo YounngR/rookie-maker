@@ -9,7 +9,7 @@ import type { CmdKey } from '../data/types';
 import { G, hasGame, setIO } from '../engine/ctx';
 import { newGame, resume as resumeRun, run as runGame, isReplay, type NewRun } from '../engine/progression';
 import type { Checkpoint, Chip, Cutin, IO, MatchResult, RunResult } from '../engine/types';
-import { HL_MS } from '../render/highlight';
+import { HL_MS, hlExtra, hlPlan } from '../render/highlight';
 import { look, mateLook, stage } from '../render/scenes';
 import { KEY, persistStorage } from '../state/save';
 import { useAccount } from './accountStore';
@@ -17,7 +17,11 @@ import { useAccount } from './accountStore';
 export type Screen = 'menu' | 'make' | 'game' | 'res' | 'gacha' | 'online' | 'box' | 'dex' | 'set';
 export interface DialogState { who: string; text: string; chips: Chip[]; kind: 'none' | 'say' | 'choose' | 'prompt' | 'match'; opts: string[]; fast: boolean; id: number }
 export interface MatchView { r: MatchResult; t: Tourney; shown: number; skill: string | null }
-export interface CutView extends Cutin { dur: number; id2: number }
+/** tpl: 컷인 모양. rare(희귀·획득), normal(경기 중 일반 스킬 띠), week, quest */
+export type CutTpl = 'rare' | 'normal' | 'week' | 'quest';
+export interface CutView extends Cutin { dur: number; id2: number; tpl: CutTpl }
+/** 연출 간소화 때 컷인 대신 잠깐 뜨는 한 줄 */
+export interface Toast { text: string; id: number }
 
 interface GameStore {
   run: Checkpoint | null;
@@ -25,6 +29,8 @@ interface GameStore {
   tick: number;
   dialog: DialogState;
   cut: CutView | null;
+  band: CutView | null;
+  toast: Toast | null;
   cmdOn: boolean;
   match: MatchView | null;
   result: RunResult | null;
@@ -51,6 +57,20 @@ let fastKey: string | null = null;
 let fast = false;
 let dlgId = 0;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** "결과까지 건너뛰기"를 누르면 바로 깨는 기다림 */
+let wake: (() => void) | null = null;
+const matchSleep = (ms: number) =>
+  new Promise<void>((r) => {
+    const done = () => {
+      clearTimeout(tm);
+      if (wake === done) wake = null;
+      r();
+    };
+    const tm = setTimeout(done, ms);
+    wake = done;
+  });
+let toastTm: ReturnType<typeof setTimeout> | null = null;
+let bandTm: ReturnType<typeof setTimeout> | null = null;
 
 const settings = () => useAccount.getState().set;
 const seen = (id: string) => useAccount.getState().seen.includes(id);
@@ -65,6 +85,17 @@ function refreshStage() {
 function cutKind(c: Cutin) {
   if (SK[c.name] || allTraits().includes(c.name)) return c.name + (/승급/.test(c.kind) ? ' 승급' : /스킬 완성/.test(c.kind) ? ' 완성' : ' 획득' + (/미완성/.test(c.kind) ? ' (미완성)' : ''));
   return c.kind;
+}
+
+function showToast(set: (p: Partial<GameStore>) => void, text: string) {
+  if (toastTm) clearTimeout(toastTm);
+  set({ toast: { text, id: ++dlgId } });
+  toastTm = setTimeout(() => set({ toast: null }), 1600);
+}
+function showBand(set: (p: Partial<GameStore>) => void, cv: CutView) {
+  if (bandTm) clearTimeout(bandTm);
+  set({ band: cv });
+  bandTm = setTimeout(() => set({ band: null }), cv.dur);
 }
 
 function makeIO(set: (p: Partial<GameStore>) => void, get: () => GameStore): IO {
@@ -94,14 +125,22 @@ function makeIO(set: (p: Partial<GameStore>) => void, get: () => GameStore): IO 
     cutin: (c) =>
       new Promise<void>((r) => {
         if (!alive()) return;
-        const sk = !!c.id && seen(c.id) && settings().skip;
         if (c.id) useAccount.getState().markSeen(c.id);
+        /* 연출 간소화: 컷인 대신 한 줄 알림만 띄우고 바로 진행 */
+        if (settings().lite) {
+          showToast(set, c.g === 'W' ? `${c.name} · ${c.desc}` : c.g === 'Q' ? `${c.kind} · ${c.name}` : cutKind(c).includes(c.name) ? cutKind(c) : `${cutKind(c)} · ${c.name}`);
+          r();
+          return;
+        }
+        const sk = !!c.id && seen(c.id) && settings().skip;
+        const tpl: CutTpl = c.g === 'W' ? 'week' : c.g === 'Q' ? 'quest' : 'rare';
         cutRes = r;
-        set({ cut: { ...c, kind: cutKind(c), dur: sk ? 1000 : 2800, id2: ++dlgId } });
+        set({ cut: { ...c, kind: cutKind(c), tpl, dur: sk ? 1000 : tpl === 'rare' ? 2000 : 2800, id2: ++dlgId } });
       }),
     match: async (r, t) => {
       if (!alive()) return;
       matchSkip = settings().spd === 0;
+      const used: Record<string, number> = {};
       set({ match: { r, t, shown: 0, skill: null } });
       dialog({ kind: 'match', text: '', who: '경기 중계' });
       for (let i = 0; i < r.ev.length; i++) {
@@ -109,19 +148,37 @@ function makeIO(set: (p: Partial<GameStore>) => void, get: () => GameStore): IO 
         const e = r.ev[i];
         set({ match: { r, t, shown: i + 1, skill: null } });
         if (matchSkip) continue;
-        const spd = settings().spd || 1;
+        const spd = settings().spd || 1, lite = settings().lite;
         if (e.hl) {
-          const h = { ...e.hl, skill: e.hl.skill && G.skills.includes(e.hl.skill) ? e.hl.skill : null };
-          const D = HL_MS / spd;
-          stage.hl = { ...h, t0: performance.now(), D };
-          set({ match: { r, t, shown: i + 1, skill: h.skill } });
-          await sleep(D + 250);
+          const skill = e.hl.skill && G.skills.includes(e.hl.skill) ? e.hl.skill : null;
+          /* 스킬 컷인: 희귀 스킬은 처음 한 번만 경기를 멈추고 크게, 나머지는 위쪽 띠로 */
+          let rare = false;
+          if (skill && !lite) {
+            used[skill] = (used[skill] || 0) + 1;
+            rare = SK[skill].rare && used[skill] === 1;
+            const cv: CutView = { kind: rare ? '★ 희귀 스킬 발동' : '스킬 발동', name: skill, desc: SK[skill].d, g: rare ? 'UR' : 'SR', mgs: ['me'], dur: rare ? 2000 : 800, id2: ++dlgId, tpl: rare ? 'rare' : 'normal' };
+            if (rare) {
+              await new Promise<void>((res) => {
+                cutRes = res;
+                set({ cut: cv });
+              });
+              if (!alive() || matchSkip) {
+                stage.hl = null;
+                continue;
+              }
+            } else showBand(set, cv);
+          }
+          const h = { ...e.hl, skill };
+          const D = HL_MS / spd, fx = hlPlan(h, rare, lite, spd);
+          stage.hl = { ...h, t0: performance.now(), D, fx };
+          set({ match: { r, t, shown: i + 1, skill } });
+          await matchSleep(D + hlExtra(fx) + 250);
           stage.hl = null;
           set({ match: { r, t, shown: i + 1, skill: null } });
-        } else await sleep((e.me ? 280 : 160) / spd);
+        } else await matchSleep((e.me ? 280 : 160) / spd);
       }
       stage.hl = null;
-      set({ match: null });
+      set({ match: null, band: null });
     },
     scene: (s) => {
       stage.scene = s;
@@ -158,7 +215,7 @@ export const useGame = create<GameStore>()(
         fastKey = null;
         setIO(makeIO(set, get));
         const my = epoch;
-        set({ screen: 'game', result: null, cut: null, match: null, cmdOn: false, dialog: { who: '', text: '', chips: [], kind: 'none', opts: [], fast: false, id: ++dlgId } });
+        set({ screen: 'game', result: null, cut: null, band: null, toast: null, match: null, cmdOn: false, dialog: { who: '', text: '', chips: [], kind: 'none', opts: [], fast: false, id: ++dlgId } });
         play()
           .then((res) => {
             if (my !== epoch) return;
@@ -175,6 +232,8 @@ export const useGame = create<GameStore>()(
         tick: 0,
         dialog: { who: '', text: '', chips: [], kind: 'none', opts: [], fast: false, id: 0 },
         cut: null,
+        band: null,
+        toast: null,
         cmdOn: false,
         match: null,
         result: null,
@@ -202,7 +261,7 @@ export const useGame = create<GameStore>()(
           epoch++;
           sayRes = chooseRes = cmdRes = cutRes = null;
           stage.hl = null;
-          set({ run: null, screen: 'menu', cut: null, match: null, cmdOn: false });
+          set({ run: null, screen: 'menu', cut: null, band: null, toast: null, match: null, cmdOn: false });
         },
         advance() {
           const r = sayRes;
@@ -233,6 +292,11 @@ export const useGame = create<GameStore>()(
         },
         skipMatch() {
           matchSkip = true;
+          /* 남은 컷인과 지금 장면을 모두 넘긴다 */
+          stage.hl = null;
+          set({ band: null });
+          if (get().cut && get().cut?.tpl !== 'week' && get().cut?.tpl !== 'quest') get().closeCut();
+          wake?.();
         },
       };
     },

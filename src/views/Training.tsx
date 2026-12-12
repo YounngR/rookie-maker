@@ -8,11 +8,11 @@ import { calc, costOf, failOf, gOf, gmul, lvOf, restRange, traitDiff, traits, tr
 import { week } from '../engine/progression';
 import { drawActor } from '../render/sprites';
 import { drawBg, faceURL, stage } from '../render/scenes';
-import { drawHL } from '../render/highlight';
+import { drawHLfx } from '../render/highlight';
 import { PixelCanvas } from '../render/PixelCanvas';
 import { useAccount } from '../store/accountStore';
 import { useGame } from '../store/gameStore';
-import { Cutin } from '../ui/Cutin';
+import { Cutin, CutinBand } from '../ui/Cutin';
 import { AnimatePresence, motion } from 'motion/react';
 import { SaveBadge } from '../ui/SaveBadge';
 import { Dialogue } from '../ui/Dialogue';
@@ -28,7 +28,7 @@ const PCW = () => window.innerWidth >= 1024;
 function drawScene(c: CanvasRenderingContext2D, t: number, now: number) {
   const sc = stage.scene, me = stage.me;
   if (stage.hl && me && stage.mate) {
-    drawHL(c, t, now, stage.hl, me, stage.mate);
+    drawHLfx(c, t, now, stage.hl, me, stage.mate);
     return;
   }
   drawBg(c, sc.bg, t);
@@ -88,6 +88,7 @@ function Top() {
           <button className={cx(set.auto && s.on)} aria-label={`대사 자동 넘김 ${set.auto ? '켬' : '끔'}`} onClick={() => setSettings({ auto: !set.auto })}>자동 {set.auto ? '켬' : '끔'}</button>
           <button className={cx(set.skip && s.on)} aria-label={`본 이벤트 빠르게 ${set.skip ? '켬' : '끔'}`} onClick={() => setSettings({ skip: !set.skip })}>빠르게 {set.skip ? '켬' : '끔'}</button>
           <button onClick={() => setSettings({ spd: set.spd === 1 ? 2 : set.spd === 2 ? 0 : 1 })}>경기 {set.spd === 0 ? '결과만' : '×' + set.spd}</button>
+          <button className={cx(set.lite && s.on)} aria-label={`연출 간소화 ${set.lite ? '켬' : '끔'}`} onClick={() => setSettings({ lite: !set.lite })}>간소화 {set.lite ? '켬' : '끔'}</button>
           <button className={s.quit} onClick={doQuit}>포기</button>
         </div>
       </div>
@@ -271,7 +272,7 @@ function useFit(game: React.RefObject<HTMLElement>, inMatch: boolean) {
 }
 
 export function Training() {
-  const cut = useGame((x) => x.cut), match = useGame((x) => x.match);
+  const cut = useGame((x) => x.cut), match = useGame((x) => x.match), band = useGame((x) => x.band), toast = useGame((x) => x.toast);
   const dlgKind = useGame((x) => x.dialog.kind);
   const ref = useRef<HTMLElement>(null);
   const inMatch = dlgKind === 'match' && !!match;
@@ -324,7 +325,8 @@ export function Training() {
         <div className="screen">
           <PixelCanvas className={cx('px', s.cv)} draw={drawScene} label="육성 장면" />
           {match && <div className={s.sb}>{scoreText(match)}</div>}
-          {match?.skill && <div className={s.skb} key={match.shown}>◆ {match.skill}</div>}
+          {band && <CutinBand cut={band} key={band.id2} />}
+          {toast && <div className={s.toast} key={toast.id} role="status">{toast.text}</div>}
           <AnimatePresence mode="wait">{cut && <Cutin cut={cut} key={cut.id2} />}</AnimatePresence>
         </div>
       </div>

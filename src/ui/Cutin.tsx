@@ -1,6 +1,6 @@
-/* 컷인: 스킬·특성 획득, 새로운 주, 이번 주 목표. 누르거나 시간이 지나면 닫힌다.
-   연출은 Motion(motion/react)으로: 띠가 열리고, 빛이 지나가고, 이름이 한 글자씩 튀어나온다 */
-import { useEffect } from 'react';
+/* 컷인 (Motion). 템플릿: 희귀(경기 중 희귀 스킬·육성 중 획득), 일반(경기 중 스킬 띠), 새로운 주, 이번 주 목표.
+   누르거나 시간이 지나면 닫힌다. 일반 템플릿은 경기를 멈추지 않는다 */
+import { useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { GR, TURNS } from '../data/balance';
 import { MG } from '../data/managers';
@@ -28,32 +28,6 @@ function Letters({ t, delay = 0, step = 0.035 }: { t: string; delay?: number; st
         </motion.span>
       ))}
     </>
-  );
-}
-
-/** 희귀 등급 반짝이 */
-const SPARKS = [...Array(14)].map((_, i) => ({ a: (i / 14) * Math.PI * 2, d: 70 + (i % 3) * 30, z: 6 + (i % 4) * 2 }));
-function Sparks({ col }: { col: string }) {
-  return (
-    <div className={s.sparks} aria-hidden="true">
-      {SPARKS.map((p, i) => (
-        <motion.i key={i} style={{ background: i % 2 ? col : '#fff3c4', width: p.z, height: p.z }} initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-          animate={{ x: Math.cos(p.a) * p.d * 2.2, y: Math.sin(p.a) * p.d, opacity: 0, scale: 0.2 }} transition={{ duration: 0.9, delay: 0.25 + (i % 5) * 0.03, ease: 'easeOut' }} />
-      ))}
-    </div>
-  );
-}
-
-function Actors({ cut }: { cut: CutView }) {
-  const n = cut.mgs.length;
-  return (
-    <PixelCanvas className={s.cv} width={96} height={40} draw={(c, t) => {
-      c.clearRect(0, 0, 96, 40);
-      cut.mgs.forEach((k, i) => {
-        const o = k === 'me' ? stage.me : MG[k].look;
-        if (o) drawActor(c, o, n === 1 ? 48 : 18 + i * 30, 38, k === 'me' ? 'shoot' : 'idle', t + i * 2, k === 'me' ? null : k);
-      });
-    }} />
   );
 }
 
@@ -98,35 +72,63 @@ function QuestCut({ cut }: { cut: CutView }) {
   );
 }
 
-/* ---------- 획득: 띠가 열리고 빛이 지나간 뒤 아이콘·이름이 튀어나온다 ---------- */
-function GetCut({ cut, gr }: { cut: CutView; gr: { c: string } }) {
-  const rare = cut.g === 'UR' || cut.g === 'SSR', pen = cut.g === 'P';
+/* ---------- 희귀 템플릿 (경기 중 희귀 스킬, 육성 중 획득) ----------
+   어두워짐 → 실루엣 확대 등장 → 이름이 쾅 찍히며 흔들림 → 섬광 → 복귀 (약 2초) */
+function Silhouette({ cut, col }: { cut: CutView; col: string }) {
+  const off = useMemo(() => (typeof document === 'undefined' ? null : document.createElement('canvas')), []);
+  const who = cut.mgs[0] || 'me';
+  return (
+    <PixelCanvas className={s.sil} width={32} height={48} label="" draw={(c, t) => {
+      c.clearRect(0, 0, 32, 48);
+      const o = who === 'me' ? stage.me : MG[who].look;
+      if (!o || !off) return;
+      off.width = 32;
+      off.height = 48;
+      const x = off.getContext('2d') as CanvasRenderingContext2D;
+      drawActor(x, o, 16, 47, 'shoot', t, who === 'me' ? null : who);
+      x.globalCompositeOperation = 'source-in';
+      /* 테두리 색으로 한 번, 1px씩 밀어서 찍고 그 위에 검은 실루엣 */
+      x.fillStyle = col;
+      x.fillRect(0, 0, 32, 48);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(off, dx, dy);
+      x.fillStyle = '#16171a';
+      x.fillRect(0, 0, 32, 48);
+      c.drawImage(off, 0, 0);
+    }} />
+  );
+}
+function RareCut({ cut, gr }: { cut: CutView; gr: { c: string } }) {
+  const pen = cut.g === 'P';
   const iconOK = !!(SK[cut.name] || BT[cut.name] || TD[cut.name] || cut.name.endsWith('한계 돌파'));
   return (
     <>
-      {rare && <motion.div className={s.rays} aria-hidden="true" initial={{ opacity: 0, scale: 0.4, rotate: 0 }} animate={{ opacity: 0.9, scale: 1, rotate: 90 }} exit={{ opacity: 0 }} transition={{ opacity: { duration: 0.3 }, scale: { duration: 0.4 }, rotate: { duration: 6, ease: 'linear' } }} />}
-      <motion.div className={s.bandw} initial={{ scaleY: 0 }} animate={pen ? { scaleY: 1, x: [0, -8, 8, -5, 5, 0] } : { scaleY: 1 }} exit={{ scaleY: 0, opacity: 0, transition: { duration: 0.18 } }}
-        transition={{ scaleY: { type: 'spring', stiffness: 420, damping: 24 }, x: { delay: 0.3, duration: 0.4 } }}>
-        {!pen && <motion.i className={s.shine} aria-hidden="true" initial={{ x: '-120%' }} animate={{ x: '320%' }} transition={{ delay: 0.2, duration: 0.6, ease: 'easeInOut' }} />}
-        <motion.div initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.12, type: 'spring', stiffness: 300, damping: 22 }}>
-          <Actors cut={cut} />
+      <motion.div className={s.dark} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} />
+      {!pen && <motion.div className={s.rays} aria-hidden="true" initial={{ opacity: 0, scale: 0.4, rotate: 0 }} animate={{ opacity: 0.85, scale: 1, rotate: 60 }} transition={{ opacity: { delay: 0.2, duration: 0.3 }, scale: { delay: 0.2, duration: 0.4 }, rotate: { duration: 3, ease: 'linear' } }} />}
+      <motion.div className={s.rare} initial={{ x: 0 }} animate={{ x: [0, 0, -7, 7, -4, 4, 0] }} transition={{ duration: 0.35, delay: 0.62, times: [0, 0.01, 0.2, 0.4, 0.6, 0.8, 1] }}>
+        <motion.div className={s.silw} initial={{ scale: 0.3, x: 60, opacity: 0 }} animate={{ scale: [0.3, 1.15, 1], x: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.45, ease: 'easeOut' }}>
+          <Silhouette cut={cut} col={gr.c} />
         </motion.div>
-        <div>
-          <motion.span className="gr" style={{ color: gr.c, display: 'inline-block' }} initial={{ scale: 2.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...pop, delay: 0.18 }}>{LABEL(cut.g)}</motion.span>{' '}
-          <motion.span className={s.k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }}>{cut.kind}</motion.span>
-          <div className={s.nm}>
-            {iconOK && (
-              <motion.span className={s.icw} initial={{ scale: 0, rotate: -180 }} animate={{ scale: [0, 1.5, 1], rotate: 0 }} transition={{ delay: 0.28, duration: 0.5 }}>
-                <Icon n={cut.name} big />
-              </motion.span>
-            )}
-            <Letters t={cut.name} delay={0.32} />
-          </div>
-          <motion.div className={s.ds} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}><BoldN t={cut.desc} /></motion.div>
-        </div>
+        <motion.div className={s.plate} initial={{ scale: 2.6, opacity: 0, rotate: -6 }} animate={{ scale: 1, opacity: 1, rotate: -2 }} transition={{ type: 'spring', stiffness: 600, damping: 16, delay: 0.55 }}>
+          <div className={s.pk}><span className="gr" style={{ color: gr.c }}>{LABEL(cut.g)}</span> {cut.kind}</div>
+          <div className={s.nm}>{iconOK && <span className={s.icw}><Icon n={cut.name} big /></span>}{cut.name}</div>
+          <div className={s.ds}><BoldN t={cut.desc} /></div>
+        </motion.div>
       </motion.div>
-      {rare && <Sparks col={gr.c} />}
+      {!pen && <motion.div className={s.flash} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.95, 0] }} transition={{ delay: 1.15, duration: 0.35, times: [0, 0.3, 1] }} />}
     </>
+  );
+}
+
+/** 일반 템플릿: 위쪽 띠에 스킬 이름이 옆에서 들어왔다 빠진다 (0.8초, 경기는 계속) */
+export function CutinBand({ cut }: { cut: CutView }) {
+  const gr = COLOR(cut.g);
+  return (
+    <motion.div className={s.band} role="status" aria-label={`${cut.kind} ${cut.name}`} style={{ '--gc': gr.c } as React.CSSProperties}
+      initial={{ x: '-105%' }} animate={{ x: ['-105%', '0%', '0%', '105%'] }} transition={{ duration: cut.dur / 1000, times: [0, 0.22, 0.78, 1], ease: 'easeOut' }}>
+      <span className={s.bandK}>◆</span>
+      {SK[cut.name] && <Icon n={cut.name} />}
+      <b>{cut.name}</b>
+    </motion.div>
   );
 }
 
@@ -138,10 +140,9 @@ export function Cutin({ cut }: { cut: CutView }) {
   }, [cut.id2, cut.dur, close]);
   const gr = COLOR(cut.g);
   return (
-    <motion.div className={`${s.cut} ${cut.g === 'W' ? s.cutW : ''}`} data-cut onClick={close} role="dialog" aria-label={`${cut.kind} ${cut.name}`}
+    <motion.div className={`${s.cut} ${cut.tpl === 'week' ? s.cutW : cut.tpl === 'rare' ? s.cutR : ''}`} data-cut onClick={close} role="dialog" aria-label={`${cut.kind} ${cut.name}`}
       style={{ '--gc': gr.c, '--gbg': gr.bg } as React.CSSProperties} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.25, delay: 0.1 } }} transition={{ duration: 0.15 }}>
-      {(cut.g === 'UR' || cut.g === 'SSR') && <motion.div className={s.flash} aria-hidden="true" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.45 }} />}
-      {cut.g === 'W' ? <WeekCut cut={cut} /> : cut.g === 'Q' ? <QuestCut cut={cut} /> : <GetCut cut={cut} gr={gr} />}
+      {cut.tpl === 'week' ? <WeekCut cut={cut} /> : cut.tpl === 'quest' ? <QuestCut cut={cut} /> : <RareCut cut={cut} gr={gr} />}
     </motion.div>
   );
 }

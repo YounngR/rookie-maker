@@ -6,11 +6,15 @@ import { clamp } from '../engine/rng';
 import { ballAt, drawActor, hoop, type ActorOpt, type Ctx } from './sprites';
 import { drawBg } from './scenes';
 
-export interface HlState extends Highlight { t0: number; D: number }
+/** fx: 화면 쪽에서 붙이는 연출 계획 (슬로모션 구간 등). 엔진 이벤트 구조는 그대로 */
+export interface HlState extends Highlight { t0: number; D: number; fx?: HlFx }
+export interface HlFx { slowAt: number | null; slowMs: number }
 /** 하이라이트 한 장면 길이 (경기 속도 1배 기준, ms) */
 export const HL_MS = 2600;
 
-const RIM: [number,number]=[163,38],seg2=(p: number,a: number,b: number)=>clamp((p-a)/(b-a),0,1),arc=(a: number[],b: number[],h: number,t: number): [number,number]=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-h*4*t*(1-t)],jmp=(p: number,a: number,b: number,h: number)=>Math.sin(seg2(p,a,b)*Math.PI)*h;
+export const RIM: [number,number]=[163,38],seg2=(p: number,a: number,b: number)=>clamp((p-a)/(b-a),0,1);
+export const arc=(a: number[],b: number[],h: number,t: number): [number,number]=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-h*4*t*(1-t)];
+export const jmp=(p: number,a: number,b: number,h: number)=>Math.sin(seg2(p,a,b)*Math.PI)*h;
 function shotBall(c: Ctx,p: number,from: number[],t0: number,t1: number,h: number,make: number|boolean){
  if(p<t0)return;if(p<t1){const q=seg2(p,t0,t1);const [x,y]=arc(from,RIM,h,q);ballAt(c,x,y);return}
  const q=seg2(p,t1,1);if(make){ballAt(c,RIM[0],RIM[1]+2+q*58>98?98:RIM[1]+2+q*58)}else{const [x,y]=arc([RIM[0]-2,RIM[1]-2],[128,98],22,q);ballAt(c,x,y)}}
@@ -61,4 +65,123 @@ export function drawHL(c: Ctx,t: number,now: number,h: HlState,me: Look,mate: Lo
  else if(h.t==='screen'){const mx=40+44*seg2(p,0,.45),l=jmp(p,.5,.75,8);A(me,74,'guard',0,{flip:1});A(OPP,p<.35?40+30*seg2(p,0,.35):70,p<.35?'guard':'fall',0);A(mate,p<.5?mx:84,p<.5?'dribble':'shoot',l);
   if(p<.5)ballAt(c,mx+5,95-[0,2,4,2][t%4]);else if(p<.56)ballAt(c,84,100-l-31);shotBall(c,p,[84,100-l-31],.56,.86,30,1)}
  if(p>.86){const txt=h.t==='buzzer'&&h.make?'BUZZER!':h.t==='alleyoop'||h.t==='lob'?'ALLEY-OOP':h.t==='block'?'BLOCK!':h.t==='steal'?'STEAL!':h.t==='screen'?'SCREEN!':h.t==='reb'?'REBOUND':h.make?'GOOD!':'MISS';c.fillStyle='#fff';c.fillRect(70,12,52,12);c.fillStyle='#222428';c.fillRect(70,23,52,1);c.font='bold 9px monospace';c.textAlign='center';c.fillText(txt,96,21);c.textAlign='start'}
+}
+
+/* ================= 연출 효과: 슬로모션 · 흔들림 · 파티클 =================
+   하이라이트 그림(drawHL)은 그대로 두고, 시간을 늦추고 화면을 흔들고 위에 도트 파티클을 얹는다.
+   파티클은 시간에서 바로 계산해서(상태 없음) 정수 픽셀로만 그린다. */
+
+/** 공이 림에 닿는 순간 (진행률 0~1). 슬로모션·림 흔들림 기준 */
+const SCORE_AT: Record<string, number> = {
+  three: 0.8, deep: 0.8, buzzer: 0.82, stepback: 0.82, mid: 0.8, fade: 0.8, post: 0.8, sky: 0.82, dream: 0.82, ungu: 0.82,
+  floater: 0.88, clutch: 0.88, layup: 0.84, dunk: 0.78, tip: 0.6, putback: 0.6, lob: 0.62, alleyoop: 0.62, behind: 0.85, needle: 0.85, assist: 0.85, screen: 0.86,
+};
+/** 블록·스틸처럼 득점이 아닌 결정적 순간 */
+const IMPACT_AT: Record<string, number> = { block: 0.42, steal: 0.4, reb: 0.58 };
+/** 화면 흔들림: [시작, 끝] */
+const SHAKE: Record<string, [number, number]> = { dunk: [0.78, 0.88], block: [0.42, 0.52], putback: [0.58, 0.68], alleyoop: [0.62, 0.72] };
+const isMakeShot = (h: Highlight) => h.t in SCORE_AT && !!h.make && h.t !== 'reb';
+
+/** 슬로모션을 어디에 걸지 정한다. 득점 순간, 블록·스틸, 희귀 스킬 장면. 간소화면 없음 */
+export function hlPlan(h: Highlight, rare: boolean, lite: boolean, spd: number): HlFx {
+  if (lite) return { slowAt: null, slowMs: 0 };
+  const at = isMakeShot(h) ? SCORE_AT[h.t] : IMPACT_AT[h.t] ?? (rare && h.t in SCORE_AT ? SCORE_AT[h.t] : null);
+  return { slowAt: at === null ? null : Math.max(0, at - 0.03), slowMs: 300 / (spd || 1) };
+}
+const SLOW_K = 0.35; // 슬로모션 구간 재생 속도
+/** 슬로모션 때문에 늘어나는 실제 시간(ms) */
+export const hlExtra = (fx?: HlFx) => (fx && fx.slowAt !== null ? fx.slowMs * (1 - SLOW_K) : 0);
+/** 실제 시각 → 그림에 쓸 시각 */
+function virtualNow(h: HlState, now: number) {
+  const fx = h.fx, e = now - h.t0;
+  if (!fx || fx.slowAt === null) return now;
+  const vs = fx.slowAt * h.D;
+  if (e < vs) return now;
+  if (e < vs + fx.slowMs) return h.t0 + vs + (e - vs) * SLOW_K;
+  return now - fx.slowMs * (1 - SLOW_K);
+}
+export const slowing = (h: HlState, now: number) => {
+  const fx = h.fx, e = now - h.t0;
+  return !!fx && fx.slowAt !== null && e >= fx.slowAt * h.D && e < fx.slowAt * h.D + fx.slowMs;
+};
+
+/* 정수 픽셀 사각형 */
+const px = (c: Ctx, x: number, y: number, w: number, hh: number, col: string) => {
+  c.fillStyle = col;
+  c.fillRect(Math.round(x), Math.round(y), w, hh);
+};
+/** 시간에 따라 같은 값이 나오는 작은 난수 */
+const hr = (i: number, k: number) => {
+  const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+/** 먼지: 바닥에서 옆으로 퍼지며 가라앉는다 */
+function dust(c: Ctx, x: number, y: number, q: number, n = 12) {
+  if (q <= 0 || q >= 1) return;
+  for (let i = 0; i < n; i++) {
+    const dir = i % 2 ? 1 : -1, sp = 8 + hr(i, 1) * 18, up = 3 + hr(i, 2) * 8, z = q < 0.35 ? 3 : q < 0.7 ? 2 : 1;
+    const dx = dir * sp * q, dy = -up * Math.sin(q * Math.PI);
+    px(c, x + dx - 1, y + dy - z, z, z, ['#f6ecd6', '#8a5a3a', '#e8d2b0'][i % 3]);
+  }
+}
+/** 충격: 짧은 방사선 + 별 */
+function impact(c: Ctx, x: number, y: number, q: number) {
+  if (q <= 0 || q >= 1) return;
+  const r0 = 3 + q * 10, r1 = r0 + 6 - q * 4;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.2;
+    for (let r = r0; r < r1; r += 1) px(c, x + Math.cos(a) * r, y + Math.sin(a) * r, i % 2 ? 1 : 2, i % 2 ? 1 : 2, i % 2 ? '#f4c430' : '#e04a3a');
+  }
+  if (q < 0.45) { px(c, x - 2, y - 2, 5, 5, '#f4c430'); px(c, x - 1, y - 1, 3, 3, '#ffffff'); px(c, x, y, 1, 1, '#e04a3a'); }
+}
+/** 림 흔들림 + 그물 튀는 도트 */
+function rimHit(c: Ctx, q: number, t: number) {
+  if (q <= 0 || q >= 1) return;
+  if (t % 2) hoop(c, 1);
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI * (1.05 + 0.9 * (i / 8)), r = 3 + q * 12, z = q < 0.5 ? 2 : 1;
+    px(c, RIM[0] - 3 + Math.cos(a) * r, RIM[1] + Math.sin(a) * r * 0.7, z, z, ['#f4c430', '#ffffff', '#e04a3a'][i % 3]);
+  }
+}
+/** 3점 궤적 잔상: 같은 포물선의 조금 전 위치들 */
+function trail(c: Ctx, h: Highlight, p: number) {
+  const P: Record<string, { from: [number, number]; t0: number; t1: number; hh: number }> = {
+    three: { from: [46, 60], t0: 0.38, t1: 0.8, hh: 44 }, deep: { from: [22, 60], t0: 0.38, t1: 0.8, hh: 56 },
+    buzzer: { from: [24, 60], t0: 0.4, t1: 0.82, hh: 58 }, stepback: { from: [46, 60], t0: 0.4, t1: 0.82, hh: 46 },
+  };
+  const o = P[h.t];
+  if (!o || p < o.t0 + 0.02 || p > o.t1) return;
+  const cols = ['#F07B23', '#F07B23', '#f2a65a', '#f2a65a', '#f6c896', '#f9e2c8'];
+  for (let k = 1; k <= 6; k++) {
+    const q = seg2(p - k * 0.018, o.t0, o.t1);
+    if (q <= 0) continue;
+    const [x, y] = arc(o.from, RIM, o.hh, q), z = k < 3 ? 3 : k < 5 ? 2 : 1;
+    px(c, x - z / 2, y - z / 2, z, z, cols[k - 1]);
+  }
+}
+const SHAKE_PX = [[2, 0], [-2, 1], [1, -1], [-1, 0], [2, 1], [0, -1]];
+
+/** 효과까지 붙여서 하이라이트 그리기 */
+export function drawHLfx(c: Ctx, t: number, now: number, h: HlState, me: Look, mate: Look) {
+  const vnow = virtualNow(h, now), p = clamp((vnow - h.t0) / h.D, 0, 1), sh = SHAKE[h.t];
+  const shake = sh && p >= sh[0] && p < sh[1] && (h.make || h.t === 'block');
+  c.save();
+  if (shake) {
+    const [dx, dy] = SHAKE_PX[t % SHAKE_PX.length];
+    c.fillStyle = '#222428';
+    c.fillRect(0, 0, 192, 108);
+    c.translate(dx, dy);
+  }
+  drawHL(c, t, vnow, h, me, mate);
+  /* 파티클 */
+  if (h.t === 'three' || h.t === 'deep' || h.t === 'buzzer' || h.t === 'stepback') trail(c, h, p);
+  const at = SCORE_AT[h.t];
+  if (at !== undefined && h.make && h.t !== 'dunk' && h.t !== 'putback' && h.t !== 'alleyoop' && h.t !== 'lob') rimHit(c, seg2(p, at, at + 0.1), t);
+  if (h.t === 'dunk') { if (h.make) rimHit(c, seg2(p, 0.78, 0.9), t); dust(c, 154, 100, seg2(p, 0.93, 1), 10); }
+  if (h.t === 'putback') dust(c, 150, 100, seg2(p, 0.68, 0.82));
+  if (h.t === 'alleyoop' || h.t === 'lob') dust(c, 156, 100, seg2(p, 0.84, 0.98));
+  if (h.t === 'layup') dust(c, 146, 100, seg2(p, 0.93, 1), 5);
+  if (h.t === 'block') impact(c, 130, 52, seg2(p, 0.42, 0.56));
+  if (h.t === 'steal') impact(c, 106, 92, seg2(p, 0.4, 0.52));
+  c.restore();
 }

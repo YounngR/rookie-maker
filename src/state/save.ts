@@ -11,7 +11,8 @@ export interface Dex {
   end: Record<string, number>; ev: Record<string, { c: number[] }>; sk: Record<string, number>; tr: Record<string, number>;
   leg: string[]; nw: string[]; skf: Record<string, string>;
 }
-export interface Settings { auto: boolean; skip: boolean; spd: 0 | 1 | 2 }
+/** lite: 연출 간소화 (컷인·슬로모션 생략) */
+export interface Settings { auto: boolean; skip: boolean; spd: 0 | 1 | 2; lite: boolean }
 export interface Draft { P: Profile & { pos: Pos }; B: Body | null; rolls: number; rolled: boolean; STEP: number }
 export interface AccountData { gold: number; mgs: MgCard[]; cards: PlayerCard[]; dex: Dex; seen: string[]; set: Settings; draft: Draft | null }
 export interface SaveData { account: AccountData; run: Checkpoint | null }
@@ -27,7 +28,7 @@ export const writeMeta = (m: SyncMeta) => writeJSON(KEY.sync, m);
 const LEGACY = ['rm-ver', 'rm-gold', 'rm-mgs', 'rm-cards', 'rm-seen', 'rm-set', 'rm-dex', 'rm-run', 'rm-draft'];
 
 export const emptyDex = (): Dex => ({ end: {}, ev: {}, sk: {}, tr: {}, leg: [], nw: [], skf: {} });
-export const freshAccount = (): AccountData => ({ gold: START_GOLD, mgs: [], cards: [], dex: emptyDex(), seen: [], set: { auto: false, skip: true, spd: 1 }, draft: null });
+export const freshAccount = (): AccountData => ({ gold: START_GOLD, mgs: [], cards: [], dex: emptyDex(), seen: [], set: { auto: false, skip: true, spd: 1, lite: false }, draft: null });
 
 /* ---------- 저장소 ---------- */
 let ok = true;
@@ -132,7 +133,7 @@ export function fromLegacy(o: Legacy): SaveData {
   if (Array.isArray(o['rm-seen'])) a.seen = (o['rm-seen'] as string[]).filter((x) => typeof x === 'string');
   if (isObj(o['rm-set'])) {
     const st = o['rm-set'];
-    a.set = { auto: !!st.auto, skip: st.skip !== false, spd: st.spd === 0 || st.spd === 2 ? st.spd : 1 };
+    a.set = { auto: !!st.auto, skip: st.skip !== false, spd: st.spd === 0 || st.spd === 2 ? st.spd : 1, lite: !!st.lite };
   }
   if (isObj(o['rm-dex'])) {
     const d = o['rm-dex'] as Partial<Dex> & { seeded?: number };
@@ -197,6 +198,7 @@ export const persistStorage = {
 export function migrateAccount(state: unknown, version: number): AccountData {
   const a = { ...freshAccount(), ...(isObj(state) ? (state as Partial<AccountData>) : {}) };
   if (version < 3) a.dex = { ...emptyDex(), ...a.dex };
+  a.set = { ...freshAccount().set, ...(a.set || {}) };
   return a;
 }
 

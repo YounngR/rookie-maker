@@ -35,9 +35,11 @@ export function Settings() {
       <h2 className="pen">설정</h2>
       <div className="sgrp">
         <h3>진행</h3>
+        <p>연출 간소화를 켜면 컷인과 경기 슬로모션을 생략하고, 얻은 스킬·특성은 화면 아래 한 줄로만 알려 줘요.</p>
         <div className="srow">
           <button className={tog(set.auto)} onClick={() => setSettings({ auto: !set.auto })}>대사 자동 {set.auto ? '켬' : '끔'}</button>
           <button className={tog(set.skip)} onClick={() => setSettings({ skip: !set.skip })}>본 이벤트 빠르게 {set.skip ? '켬' : '끔'}</button>
+          <button className={tog(set.lite)} onClick={() => setSettings({ lite: !set.lite })}>연출 간소화 {set.lite ? '켬' : '끔'}</button>
           <button className={tog(set.spd !== 1)} onClick={() => setSettings({ spd: set.spd === 1 ? 2 : set.spd === 2 ? 0 : 1 })}>경기 {set.spd === 0 ? '결과만' : '×' + set.spd}</button>
         </div>
       </div>
