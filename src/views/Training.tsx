@@ -179,7 +179,7 @@ function Side() {
             <div className="in">
               <div className="tname">{P.name}</div>
               <div className="tbody">{POS[G.pos].n} · {b.h}cm · {b.w}kg · 성장판 {b.h - b.h0 < b.grow ? b.plate : '닫힘'}</div>
-              <StatBar s={G.s} />
+              <StatBar s={G.s} compact />
             </div>
           </div>
           <div>
@@ -234,8 +234,10 @@ function useFit(game: React.RefObject<HTMLElement>, inMatch: boolean) {
       };
       if (window.innerWidth >= 1024) {
         const gtop = q('[data-gtop]'), dlg = q('[data-dialog]'), cmds = q('[data-cmds]');
-        const narrow = window.innerWidth < 1600;
-        const res = (inMatch || narrow ? gtop + (inMatch ? 0 : cmds) : gtop + dlg + cmds) + 56, colW = window.innerWidth - (inMatch ? 520 : narrow ? 420 : 440) - 60;
+        void dlg;
+        /* 오른쪽 칸 폭(--rw)만 빼고 남는 자리를 전부 연출 화면에 */
+        const rw = Math.min(400, Math.max(300, window.innerWidth * 0.24));
+        const res = gtop + (inMatch ? 0 : cmds) + 48, colW = window.innerWidth - rw - 14 - 40;
         sc = Math.max(2, Math.floor(Math.min(colW / 192, (window.innerHeight - res) / 108)));
         for (; sc > 2; sc--) {
           setV(sc);

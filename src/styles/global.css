@@ -92,3 +92,10 @@ input[type=text],input[type=number]{font:16px 'Galmuri11',monospace;color:var(--
 @media(max-width:767px){.wrap{padding:8px 3px 24px}}
 @media(min-width:1024px){body.ingame .wrap{max-width:1880px;padding-top:10px}}
 @media(max-width:480px){.hr{gap:6px}.goldc{padding:7px 9px;font-size:14px}.top .btn{padding:0 10px}}
+/* 작은 능력치 (육성 화면 오른쪽): PC에서는 두 줄로 */
+@media(min-width:1024px){
+.stats.cmp{grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:6px}
+.stats.cmp .st{grid-template-columns:3.4em 2em minmax(0,1fr) 1.6em;white-space:nowrap;gap:4px;font-size:12px}
+.stats.cmp .st .g{font-size:11px}
+.stats.cmp .bar{height:7px}
+}

@@ -15,5 +15,4 @@
 .mbx{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding-bottom:6px;margin-bottom:6px;border-bottom:2px dashed #c9ccd2;font-size:14px}
 .mbx b{font:700 20px 'Galmuri11',monospace}
 @media(max-width:767px){.dlg{min-height:64px;padding:8px 12px}}
-@media(min-width:1024px){.dlg{margin:6px 6px 0}.inMatch{align-self:stretch;margin:0}.inMatch .log{max-height:calc(var(--sh,500px) - 70px)}}
-@media(min-width:1024px) and (max-width:1599px){.dlg{min-height:86px;margin:0}}
+@media(min-width:1024px){.dlg{margin:6px 6px 0;min-height:104px;padding:12px}.txt{font-size:15px}.inMatch{align-self:stretch;margin:6px 6px 0}.inMatch .log{max-height:calc(var(--sh,500px) - 80px)}}

@@ -76,23 +76,30 @@
  .cal{display:flex}
  .sdb{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* PC: 연출 화면이 주인공. 오른쪽은 대사창 + 작은 선수 정보, 아래는 낮은 훈련 줄 */
 @media(min-width:1024px){
- .gtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}.gt1,.gt2{display:contents}.gauge{flex:1 1 160px}
- .game{grid-template-columns:auto minmax(360px,1fr);grid-template-areas:"top top" "scene side" "dlg side" "cmds cmds";gap:12px 16px}
- .cal{display:flex}.cal i{width:auto;min-width:34px;height:36px}
- .gscene{justify-self:start}.gscene:global(.monitor){padding:8px}
- .side{align-self:stretch;overflow:auto;max-height:calc(var(--sh,600px) + 180px)}
- .sd summary{display:none}
- .cmds{grid-template-columns:repeat(9,minmax(0,1fr))}
- .cmds :global(.mag:not(:disabled):hover){transform:translateY(-3px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
- .match{grid-template-areas:"top top" "scene dlg"}
- .match .side,.match .cmds{display:none}
-}
-@media(min-width:1024px) and (max-width:1599px){
+ .game{--rw:clamp(300px,24vw,400px);grid-template-columns:auto minmax(var(--rw),460px);grid-template-areas:"top top" "scene dlg" "scene side" "cmds cmds";grid-template-rows:auto auto 1fr auto;gap:10px 14px;justify-content:center}
+ .gtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 12px;contain:inline-size}
+ [data-gtop]{contain:inline-size}
+ [data-cmds]{contain:inline-size}.gt1,.gt2{display:contents}
+ .gt1 h2{font-size:22px;margin-right:0}
+ .prog{order:5;flex:1 1 320px;width:auto}
+ .gauge{order:6;flex:1 1 140px}
  .cal{display:none!important}
- .game{grid-template-areas:"top top" "scene dlg" "scene side" "cmds cmds";grid-template-rows:auto auto 1fr auto}
- .side{max-height:calc(var(--sh,400px) - 90px)}
- .match{grid-template-areas:"top top" "scene dlg"}
+ .gscene{justify-self:start}.gscene:global(.monitor){padding:6px}
+ .side{align-self:stretch;overflow:auto;min-height:0;max-height:calc(var(--sh,400px) - 120px);padding:10px;gap:8px}
+ .sd summary{display:none}
+ .sdb{gap:8px}
+ .mini{padding:5px}.mini :global(.in){padding:7px 8px}.mini :global(.tname){font-size:16px}.mini :global(.tbody){font-size:12px}
+ .note{font-size:20px}
+ .cmds{grid-template-columns:repeat(9,minmax(0,1fr));gap:10px 8px;padding-top:4px}
+ .cmds :global(.mag){min-height:0;padding:10px 7px 6px}
+ .cmds :global(.mag) b{font-size:14px}
+ .cmds :global(.mag) small{font-size:12px;line-height:1.25}
+ .faces :global(.face){width:22px;height:22px;background-size:17px}
+ .cmds :global(.mag:not(:disabled):hover){transform:translateY(-3px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+ .match{grid-template-areas:"top top" "scene dlg";grid-template-rows:auto 1fr}
+ .match .side,.match .cmds{display:none}
 }
 .match .cmds{display:none}
 @media (prefers-reduced-motion:reduce){.pw i.c{animation:none}}
