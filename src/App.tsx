@@ -14,6 +14,7 @@ import { Settings } from './views/Settings';
 import { Tooltip } from './ui/Tooltip';
 import { Modal, ask } from './ui/Modal';
 import { SaveBadge } from './ui/SaveBadge';
+import { MotionConfig } from 'motion/react';
 import { startSync } from './state/sync';
 
 /* 배포 빌드에서는 __DEV_PANEL__이 false라서 이 import 자체가 빠진다 */
@@ -43,7 +44,7 @@ export function App() {
     go('make');
   };
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <div className="wrap">
         <header className="top">
           <h1 className="logo"><span>ROOKIE</span><span>MAKER</span></h1>
@@ -72,6 +73,6 @@ export function App() {
           <DevPanel />
         </Suspense>
       )}
-    </>
+    </MotionConfig>
   );
 }

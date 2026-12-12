@@ -3,8 +3,7 @@
 .gfx::before{content:'';position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,var(--r1) 0 10deg,var(--r2) 10deg 20deg);animation:spin 6s linear infinite}
 .ur::before{background:repeating-conic-gradient(from 0deg,#D9352B 0 8deg,#F07B23 8deg 16deg,#f2c14a 16deg 24deg,#1F57D6 24deg 32deg);animation-duration:3s}
 @keyframes spin{to{transform:rotate(360deg)}}
-.gcard{position:relative;background:#fff;border:4px solid var(--gc);border-radius:12px;padding:12px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:min(88%,520px);box-shadow:0 0 0 6px #fff,0 0 30px 10px rgba(255,255,255,.8);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+.gcard{position:relative;z-index:2;background:#fff;border:4px solid var(--gc);border-radius:12px;padding:12px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:min(88%,520px);box-shadow:0 0 0 6px #fff,0 0 30px 10px rgba(255,255,255,.8);}
 .gcard canvas{width:96px;height:108px;image-rendering:pixelated}
 .gg{font:700 clamp(40px,8vw,64px)/1 'Galmuri11',monospace;color:var(--gc)}
 .gn{font:700 22px/1.2 'Galmuri11',monospace;color:var(--ink)}
@@ -16,3 +15,11 @@
 .msg{min-height:1.5em}
 .cardsg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 @media(max-width:700px){.cardsg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.flash{position:absolute;inset:0;background:#fff;z-index:3;pointer-events:none}
+.spark{position:absolute;width:10px;height:10px;border:1px solid var(--ink);z-index:1}
+.slot{position:relative;perspective:700px}
+.flipper{position:relative;display:grid;transform-style:preserve-3d}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.backf{transform:rotateY(180deg)}
+.glow{position:absolute;inset:-4px;border-radius:10px;box-shadow:0 0 0 3px var(--gc),0 0 18px 4px var(--gc);pointer-events:none}
+@media(max-width:520px){.gcard{padding:8px 10px;gap:8px;width:94%}.gcard canvas{width:64px;height:72px}.gg{font-size:36px}.gn{font-size:16px}.gd{font-size:11px;line-height:1.35}}

@@ -5,3 +5,4 @@
 .offline{background:#fbe3e1}.offline i{background:#c22a20}
 @keyframes p{50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.saving i{animation:none}}
+@media(max-width:480px){.b{font-size:11px;padding:2px 7px;gap:4px}}

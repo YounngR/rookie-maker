@@ -13,6 +13,7 @@ import { PixelCanvas } from '../render/PixelCanvas';
 import { useAccount } from '../store/accountStore';
 import { useGame } from '../store/gameStore';
 import { Cutin } from '../ui/Cutin';
+import { AnimatePresence, motion } from 'motion/react';
 import { SaveBadge } from '../ui/SaveBadge';
 import { Dialogue } from '../ui/Dialogue';
 import { Chip } from '../ui/Icon';
@@ -40,6 +41,26 @@ function drawScene(c: CanvasRenderingContext2D, t: number, now: number) {
   }
 }
 
+/** 이번 주 목표 칸: 새 목표면 튀어나오고, 다 채우면 '달성'으로 바뀐다 */
+function GoalChip({ stat, n, now, fresh }: { stat: string; n: number; now: number; fresh: boolean }) {
+  const done = now >= n;
+  return (
+    <motion.span className={cx(s.goal, done && s.goalDone)} layout initial={fresh ? { scale: 0, rotate: -8, y: 40 } : false}
+      animate={{ scale: 1, rotate: 0, y: 0, backgroundColor: fresh ? ['#fff3c4', '#ffffff', '#fff3c4', '#ffffff'] : undefined }}
+      exit={{ scale: 0.6, opacity: 0, transition: { duration: 0.2 } }} transition={{ type: 'spring', stiffness: 420, damping: 16, backgroundColor: { duration: 1.6, delay: 0.3 } }}>
+      목표 <b>{stat} +{n}</b> · 지금{' '}
+      <motion.b key={now} className={s.gnum} initial={{ scale: 1.8, color: '#c22a20' }} animate={{ scale: 1, color: '#222428' }} transition={{ type: 'spring', stiffness: 500, damping: 14 }}>+{now}</motion.b>
+      <AnimatePresence>
+        {done && (
+          <motion.span className={s.gok} initial={{ scale: 3, opacity: 0, rotate: -20 }} animate={{ scale: 1, opacity: 1, rotate: -6 }} transition={{ type: 'spring', stiffness: 500, damping: 14 }}>
+            달성!
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.span>
+  );
+}
+
 function Top() {
   useGame((x) => x.tick);
   const pulse = useGame((x) => x.goalPulse), quit = useGame((x) => x.quit);
@@ -59,11 +80,9 @@ function Top() {
         <h2 className="pen">{G.inTour ? TN[G.tour]?.n : `${W}주차 · ${((G.turn - 1) % 3) + 1}턴째`}</h2>
         <span className={s.left}>남은 {Math.max(0, 25 - G.turn)}턴</span>
         <SaveBadge />
-        {gl && (
-          <span className={cx(s.goal, pk > 0 && s.goalNew)} key={pk}>
-            목표 <b>{SN[gl.stat]} +{gl.n}</b> · 지금 <b>+{Math.max(0, G.s[gl.stat] - gl.start)}</b>
-          </span>
-        )}
+        <AnimatePresence mode="popLayout">
+          {gl && <GoalChip key={pk} stat={SN[gl.stat]} n={gl.n} now={Math.max(0, G.s[gl.stat] - gl.start)} fresh={pk > 0} />}
+        </AnimatePresence>
         <button className={cx('btn', s.gear)} aria-expanded={open} onClick={() => setOpen(!open)}>설정</button>
         <div className={cx(s.tools, open && s.toolsOpen)}>
           <button className={cx(set.auto && s.on)} aria-label={`대사 자동 넘김 ${set.auto ? '켬' : '끔'}`} onClick={() => setSettings({ auto: !set.auto })}>자동 {set.auto ? '켬' : '끔'}</button>
@@ -74,12 +93,13 @@ function Top() {
       </div>
       <div className={s.prog} aria-label="육성 진행">
         {[1, 2, 3, 4, 5, 6, 7, 8].map((w) => (
-          <span key={w} className={cx(s.pw, w === W && s.now)}>
-            <span>{w}주</span>
+          <span key={w} className={s.pw}>
+            {w === W && <motion.span layoutId="nowWeek" className={s.nowBox} transition={{ type: 'spring', stiffness: 380, damping: 28 }} />}
+            <span className={cx(s.pwl, w === W && s.pwOn)}>{w}주</span>
             <span className={s.cs}>
               {[1, 2, 3].map((i) => {
                 const t = (w - 1) * 3 + i;
-                return <i key={i} className={cx(t < G.turn && s.d, t === G.turn && s.c, t % 6 === 0 && s.tr)} />;
+                return <motion.i key={i + (t < G.turn ? 'd' : t === G.turn ? 'c' : '')} className={cx(t < G.turn && s.d, t === G.turn && s.c, t % 6 === 0 && s.tr)} initial={t <= G.turn ? { scale: 0.2 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 15 }} />;
               })}
             </span>
           </span>
@@ -305,7 +325,7 @@ export function Training() {
           <PixelCanvas className={cx('px', s.cv)} draw={drawScene} label="육성 장면" />
           {match && <div className={s.sb}>{scoreText(match)}</div>}
           {match?.skill && <div className={s.skb} key={match.shown}>◆ {match.skill}</div>}
-          {cut && <Cutin cut={cut} key={cut.id2} />}
+          <AnimatePresence mode="wait">{cut && <Cutin cut={cut} key={cut.id2} />}</AnimatePresence>
         </div>
       </div>
       <Dialogue />

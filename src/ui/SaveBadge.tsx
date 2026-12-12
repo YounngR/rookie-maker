@@ -2,7 +2,7 @@
 import { useSync } from '../state/sync';
 import s from './SaveBadge.module.css';
 
-const TEXT = { saved: '저장됨', saving: '저장 중', offline: '오프라인', local: '이 기기에 저장' };
+const TEXT = { saved: '저장됨', saving: '저장 중', offline: '오프라인', local: '기기에 저장' };
 export function SaveBadge() {
   const st = useSync((x) => x.status);
   return (

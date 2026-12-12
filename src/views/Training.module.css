@@ -17,11 +17,15 @@
 .left{font-size:14px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:2px 10px;white-space:nowrap}
 .goal{font-size:13px;background:#fff;border:2px dashed var(--blue);border-radius:6px;padding:4px 10px}
 .goal:empty{display:none}
-.goalNew{animation:gpulse 1s ease-in-out 3}
-@keyframes gpulse{50%{background:#fff3c4;transform:scale(1.06)}}
+.goal{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.gnum{display:inline-block}
+.goalDone{border-style:solid;border-color:#b8860b;background:#fff3c4}
+.gok{display:inline-block;margin-left:4px;font:700 12px 'Galmuri11',monospace;color:#c22a20;border:2px solid #c22a20;border-radius:3px;padding:0 4px;background:#fff}
 .prog{display:flex;gap:4px;width:100%}
-.pw{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--ink2);border-radius:4px;padding:2px 0}
-.pw.now{background:#fff3c4;color:var(--ink);font-weight:700;outline:2px solid var(--ink)}
+.pw{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--ink2);border-radius:4px;padding:2px 0}
+.nowBox{position:absolute;inset:0;background:#fff3c4;outline:2px solid var(--ink);border-radius:4px;z-index:0}
+.pwl,.cs{position:relative;z-index:1}
+.pwOn{color:var(--ink);font-weight:700}
 .cs{display:flex;gap:2px}
 .pw i{width:9px;height:9px;border:1.5px solid var(--ink);border-radius:2px;background:#fff}
 .pw i.d{background:#9aa0a8;border-color:#6b7078}
@@ -65,7 +69,7 @@
  .gtop{padding:6px 8px;gap:4px}.gt1 h2{font-size:22px}
  .tools{display:none;width:100%}.toolsOpen{display:flex}.tools button{flex:1}
  .cmds :global(.mag){min-height:0;padding:9px 6px 5px}.cmds{gap:10px 6px;padding-top:4px}
- .pw>span:first-child{display:none}.pw{padding:3px 0}.pw.now{outline-width:1.5px}
+ .pwl{display:none}.pw{padding:3px 0}.nowBox{outline-width:1.5px}
  .gscene:global(.monitor){padding:0;box-shadow:none;background:none}
 }
 @media(min-width:768px) and (max-width:1023px){
@@ -92,4 +96,4 @@
  .match{grid-template-areas:"top top" "scene dlg"}
 }
 .match .cmds{display:none}
-@media (prefers-reduced-motion:reduce){.pw i.c,.goalNew{animation:none}}
+@media (prefers-reduced-motion:reduce){.pw i.c{animation:none}}
