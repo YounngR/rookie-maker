@@ -14,6 +14,7 @@ import { Settings } from './views/Settings';
 import { Tooltip } from './ui/Tooltip';
 import { Modal, ask } from './ui/Modal';
 import { SaveBadge } from './ui/SaveBadge';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import { MotionConfig } from 'motion/react';
 import { startSync } from './state/sync';
 
@@ -56,15 +57,17 @@ export function App() {
           </div>
         </header>
         {warn && <div className="swarn">이 브라우저에서는 저장되지 않아요. 세이브 코드를 이용해 주세요.</div>}
-        {screen === 'menu' && <Menu onMake={goMake} />}
-        {screen === 'make' && <Setup key={mk} />}
-        {screen === 'game' && <Training />}
-        {screen === 'res' && <Result onNew={goMake} />}
-        {screen === 'gacha' && <Gacha />}
-        {screen === 'online' && <Online />}
-        {screen === 'box' && <Storage />}
-        {screen === 'dex' && <Codex />}
-        {screen === 'set' && <Settings />}
+        <ErrorBoundary resetKey={screen} onReset={() => go('menu')}>
+          {screen === 'menu' && <Menu onMake={goMake} />}
+          {screen === 'make' && <Setup key={mk} />}
+          {screen === 'game' && <Training />}
+          {screen === 'res' && <Result onNew={goMake} />}
+          {screen === 'gacha' && <Gacha />}
+          {screen === 'online' && <Online />}
+          {screen === 'box' && <Storage />}
+          {screen === 'dex' && <Codex />}
+          {screen === 'set' && <Settings />}
+        </ErrorBoundary>
       </div>
       <Tooltip />
       <Modal />

@@ -119,7 +119,10 @@ export function Codex() {
 function Detail({ tab, k, me, close }: { tab: Tab; k: string; me: ReturnType<typeof look>; close: () => void }) {
   const dex = useAccount((x) => x.dex);
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => box.current?.scrollIntoView({ block: 'nearest' }), [k]);
+  useEffect(() => {
+    /* 최신 Chrome은 scrollIntoView가 Promise를 돌려준다. effect가 그 값을 돌려주면 React가 정리 함수로 착각해서 멈춘다 */
+    box.current?.scrollIntoView({ block: 'nearest' });
+  }, [k]);
   let body = null;
   if (tab === 'end') {
     const e = ENDS.find((x) => String(x[0]) === k);
