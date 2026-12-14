@@ -134,7 +134,19 @@ async function init() {
       useSync.setState({ uid, anon: data.user?.is_anonymous ?? true });
       const meta = readMeta(), sv = await download();
       const playing = useGame.getState().screen === 'game';
-      if (sv && sv.at > meta.updatedAt && !playing) {
+      /* 다른 계정으로 로그인했으면 이 기기의 데이터는 그 계정 것이 아니다: 서버 것을 쓴다 */
+      const switched = !!meta.uid && meta.uid !== uid;
+      if (switched && !sv) {
+        applying = true;
+        useAccount.getState().replaceAll(freshAccount());
+        useGame.setState({ run: null });
+        applying = false;
+        writeMeta({ updatedAt: Date.now(), uid });
+        sentP = new Map();
+        sentM = new Map();
+        ready = true;
+        await upload();
+      } else if (sv && (switched || sv.at > meta.updatedAt) && (!playing || switched)) {
         /* 서버가 더 최신: 로컬을 서버 내용으로 */
         applying = true;
         useAccount.getState().replaceAll(sv.a);
@@ -165,6 +177,39 @@ async function init() {
     }
   })();
   return starting;
+}
+
+/** 계정이 바뀌기 전에 남은 저장을 올리고 동기화 상태를 비운다 (로그아웃·다른 계정 로그인) */
+export async function stopSync(clearLocal: boolean) {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+  if (ready && uid) {
+    try {
+      await upload();
+    } catch {
+      /* 실패해도 진행 */
+    }
+  }
+  ready = false;
+  uid = null;
+  sentP = new Map();
+  sentM = new Map();
+  if (clearLocal) {
+    applying = true;
+    useAccount.getState().replaceAll(freshAccount());
+    useGame.getState().quit();
+    useGame.setState({ run: null });
+    applying = false;
+    writeMeta({ updatedAt: 0, uid: null });
+  }
+  useSync.setState({ uid: null, anon: true, status: supabase ? 'saving' : 'local' });
+}
+/** 로그인 뒤 다시 시작: 이 계정의 서버 데이터를 불러온다 */
+export function restartSync() {
+  if (!started) startSync();
+  else void init();
 }
 
 let started = false;

@@ -84,7 +84,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
 .tsp{font-weight:700;color:#8a6200;background:#fff3c4;border-radius:3px;padding:1px 6px;display:inline-block;margin:2px 0}.tno{color:#6b7078}.bbar{letter-spacing:-1px;color:var(--ink)}.bbar .off{color:#9aa0a8}
 .cx.pen{border:2px solid #9aa0a8;background:#f2f3f5}.cx.inc{border-style:dashed;opacity:1}
 .ic.inc{opacity:.55;filter:saturate(.4)}
-input[type=text],input[type=number]{font:16px 'Galmuri11',monospace;color:var(--ink);border:0;border-bottom:3px solid var(--ink);padding:8px 2px;min-height:44px;width:100%;background:transparent}
+input[type=text],input[type=number],input[type=password]{font:16px 'Galmuri11',monospace;color:var(--ink);border:0;border-bottom:3px solid var(--ink);padding:8px 2px;min-height:44px;width:100%;background:transparent}
 .cx{font-size:14px;min-height:32px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -99,3 +99,4 @@ input[type=text],input[type=number]{font:16px 'Galmuri11',monospace;color:var(--
 .stats.cmp .st .g{font-size:11px}
 .stats.cmp .bar{height:7px}
 }
+.who{font:700 14px 'Galmuri11',monospace;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:3px 10px;white-space:nowrap}

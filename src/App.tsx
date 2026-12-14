@@ -16,17 +16,19 @@ import { Modal, ask } from './ui/Modal';
 import { SaveBadge } from './ui/SaveBadge';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { MotionConfig } from 'motion/react';
-import { startSync } from './state/sync';
+import { bootAuth, logout, useAuth } from './state/auth';
+import { Login } from './views/Login';
 
 /* 배포 빌드에서는 __DEV_PANEL__이 false라서 이 import 자체가 빠진다 */
 const DevPanel = __DEV_PANEL__ ? lazy(() => import('./dev/DevPanel')) : null;
 
 testStorage();
-startSync();
+void bootAuth();
 
 export function App() {
   const screen = useGame((x) => x.screen), go = useGame((x) => x.go), run = useGame((x) => x.run);
   const gold = useAccount((x) => x.gold);
+  const phase = useAuth((x) => x.phase), username = useAuth((x) => x.username), guest = useAuth((x) => x.guest);
   const [warn, setWarn] = useState(!storageOK());
   const [mk, setMk] = useState(0);
   useEffect(() => {
@@ -50,13 +52,19 @@ export function App() {
         <header className="top">
           <h1 className="logo"><span>ROOKIE</span><span>MAKER</span></h1>
           <div className="hr">
-            <span className="goldc">{gold.toLocaleString()} 골드</span>
-            <SaveBadge />
-            {screen !== 'game' && <button className="btn" onClick={() => go('set')}>설정</button>}
-            {screen !== 'menu' && screen !== 'game' && <button className="btn" onClick={() => go('menu')}>메인 메뉴</button>}
+            {phase === 'ready' && <span className="goldc">{gold.toLocaleString()} 골드</span>}
+            {phase === 'ready' && <SaveBadge />}
+            {phase === 'ready' && screen === 'menu' && username && <span className="who">{username}</span>}
+            {phase === 'ready' && screen === 'menu' && username && (
+              <button className="btn" onClick={async () => { if (await ask('로그아웃할까요? 이 기기의 게임 데이터는 지워지고, 다시 로그인하면 서버에서 불러와요.', '로그아웃')) await logout(); }}>로그아웃</button>
+            )}
+            {phase === 'ready' && screen === 'menu' && guest && <button className="btn" onClick={() => useAuth.setState({ phase: 'login' })}>로그인</button>}
+            {phase === 'ready' && screen !== 'game' && <button className="btn" onClick={() => go('set')}>설정</button>}
+            {phase === 'ready' && screen !== 'menu' && screen !== 'game' && <button className="btn" onClick={() => go('menu')}>메인 메뉴</button>}
           </div>
         </header>
         {warn && <div className="swarn">이 브라우저에서는 저장되지 않아요. 세이브 코드를 이용해 주세요.</div>}
+        {phase !== 'ready' ? <Login /> : (
         <ErrorBoundary resetKey={screen} onReset={() => go('menu')}>
           {screen === 'menu' && <Menu onMake={goMake} />}
           {screen === 'make' && <Setup key={mk} />}
@@ -68,6 +76,7 @@ export function App() {
           {screen === 'dex' && <Codex />}
           {screen === 'set' && <Settings />}
         </ErrorBoundary>
+        )}
       </div>
       <Tooltip />
       <Modal />

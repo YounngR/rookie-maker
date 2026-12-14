@@ -6,6 +6,7 @@ import { exportCode, freshAccount, parseCode } from '../state/save';
 import { ask } from '../ui/Modal';
 import { useSync } from '../state/sync';
 import { supabase } from '../state/supabase';
+import { useAuth } from '../state/auth';
 
 export function Settings() {
   const set = useAccount((x) => x.set), setSettings = useAccount((x) => x.setSettings), replaceAll = useAccount((x) => x.replaceAll);
@@ -96,25 +97,25 @@ export function Settings() {
   );
 }
 
-/* 계정 연결: 지금은 자리만. 나중에 카카오·구글을 붙이면 supabase.auth.linkIdentity로
-   지금 익명 계정에 연결해서 같은 user_id(=같은 데이터)를 그대로 쓴다 */
+/* 계정: 로그인한 아이디 또는 게스트 */
 function Account() {
-  const { status, uid, anon } = useSync();
+  const { status } = useSync();
+  const username = useAuth((x) => x.username), guest = useAuth((x) => x.guest);
   return (
     <div className="sgrp">
-      <h3>계정 연결</h3>
+      <h3>계정</h3>
       {!supabase ? (
         <p>서버 저장이 꺼져 있어요. 데이터는 이 기기에만 저장돼요.</p>
-      ) : uid ? (
-        <p>{anon ? '자동으로 만든 게스트 계정' : '연결된 계정'}으로 서버에 저장하고 있어요 (계정 {uid.slice(0, 8)}). {status === 'offline' ? '지금은 서버에 연결되지 않아 이 기기에만 저장 중이에요.' : ''}</p>
+      ) : username ? (
+        <p><b>{username}</b> 계정으로 서버에 저장하고 있어요. 다른 기기에서 같은 아이디로 로그인하면 이어서 할 수 있어요.{status === 'offline' ? ' 지금은 서버에 연결되지 않아 이 기기에만 저장 중이에요.' : ''}</p>
       ) : (
-        <p>서버에 연결하는 중이에요. 연결되지 않아도 이 기기에는 저장돼요.</p>
+        <p>{guest ? '게스트로 하고 있어요. 회원가입하면 지금 데이터가 그 계정으로 그대로 이어져요.' : ''}</p>
       )}
-      <p>카카오·구글 계정을 연결하면 다른 기기에서도 이어서 할 수 있어요. 연결해도 지금 데이터는 그대로 이어져요.</p>
-      <div className="srow">
-        <button className="btn" disabled>카카오 연결 (준비 중)</button>
-        <button className="btn" disabled>구글 연결 (준비 중)</button>
-      </div>
+      {supabase && guest && (
+        <div className="srow">
+          <button className="btn" onClick={() => useAuth.setState({ phase: 'login' })}>로그인 · 회원가입</button>
+        </div>
+      )}
     </div>
   );
 }
